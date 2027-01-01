@@ -14,4 +14,4 @@ PY
 gcc -O2 -fshort-wchar sessiontest.c -o s-test
 ./s-test
 echo "Simulated session/refresh/logout OK"
-texlua teste.lua
+if command -v lua5.4 >/dev/null; then lua5.4 teste.lua; else texlua teste.lua; fi

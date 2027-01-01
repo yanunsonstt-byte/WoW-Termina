@@ -22,7 +22,7 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src debian:13-slim bash -euc '
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
-            apt-get install -y --no-install-recommends gcc binutils libllvm19 python3 texlive-binaries
+            apt-get install -y --no-install-recommends gcc libc6-dev binutils libllvm19 python3 lua5.4
             bash test.sh
             bash build.sh
             python3 release.py
