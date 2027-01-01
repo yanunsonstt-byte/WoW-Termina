@@ -64,7 +64,7 @@ static void layout(){
  place(22,mid+23,t+84,span-42,ch-t-255);
  place(23,mid+20,ch-150,span-40,57);
  place(10,mid+18,ch-81,110,34);place(11,mid+135,ch-81,132,34);
- place(15,cw-220,14,202,34);place(1,x1-137,ch-81,119,34);
+ place(15,cw-248,14,230,34);place(1,x1-137,ch-81,119,34);
  place(24,mid+16,ch-36,span-32,24);
  panelLayout();
  InvalidateRect(window,0,0);

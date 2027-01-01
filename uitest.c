@@ -26,6 +26,7 @@ int main(){
  int dims[][2]={{934,611},{1024,680},{1280,720},{1366,768},{1920,1080},{2560,1440}};
  for(int i=0;i<6;i++){
   screen=(Rect){0,0,dims[i][0],dims[i][1]};layout();
+  assert(rects[68].b<rects[23].t&&rects[61].r<=rects[1].r&&rects[38].r<rects[1].l);
   assert(rects[15].t==14&&rects[15].b<topY&&rects[15].r==screen.r-18);
   assert(rects[11].r<rects[1].l&&rects[22].b<rects[23].t&&rects[23].b<rects[10].t);
  }
@@ -37,5 +38,7 @@ int main(){
  assert(eq(saved,L"es")&&eq(labels[12],L"Misiones")&&eq(labels[10],L"×  Quitar")&&prefix(labels[34],L"85,00 g netos"));
  pick=1;chooseLanguage();
  assert(eq(saved,L"pt")&&eq(labels[4],L"Entrar com ChatGPT")&&eq(labels[12],L"Missões")&&eq(labels[23],L"draft")&&eq(labels[22],L"history"));
+ W imported[120];identity(L"Nome=Teste | Nível=32 | Reino=Lua | Saldo=0",imported);assert(eq(imported,L"Teste - Lua"));
+ U ms[]={471,5000,320};assert(median(ms)==471);
  pick=0;chooseLanguage();assert(lang==0);
 }

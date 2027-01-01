@@ -164,7 +164,7 @@ static void extra(int id){
  if(id==64)preview.motion=(preview.motion+1)%3;
  if(id==65)preview.quiet=!preview.quiet;previewLabels();return;}
  if(id==66){
- hero.guide=selected;hero.style=preview.style;hero.depth=preview.depth;hero.motion=preview.motion;hero.quiet=preview.quiet;
+ firstPick=1;hero.guide=selected;hero.style=preview.style;hero.depth=preview.depth;hero.motion=preview.motion;hero.quiet=preview.quiet;
  if(who&&!temporary&&!saveHero())issue();
  openPage(0);showMood(1);if(welcome)intro();if(db&&!who&&!temporary)openPage(1);return;}
  if(!connected||!db){tip(TR(L"Entre para abrir o diário local.",L"Sign in to open your local journal.",L"Inicia sesión para abrir tu diario."));return;}
@@ -186,7 +186,7 @@ static void extra(int id){
  else{GetWindowTextW(prof,profile,cap(profile));if(who&&wrongProfile())return;
  GetWindowTextW(ui[45],hero.memo,1200);COPY(hero.info,profile);}
  COPY(hero.name,label);int fresh=!who;if(!saveHero()){issue();return;}
- if(fresh){static W draft[5002];GetWindowTextW(ask,draft,5002);int image=withImage;withImage=0;if(image){SetWindowTextW(prof,hero.info);thread=count=0;previousGoal[0]=0;intro();openPage(0);withImage=1;}else switchHero(who);SetWindowTextW(ask,draft);clear(draft,5002);}else{openPage(0);updateName();}return;}
+ if(fresh){SetWindowTextW(prof,hero.info);thread=count=activeRow=0;clear(history[0],8*8200);previousGoal[0]=0;intro();openPage(0);showMood(1);}else{openPage(0);updateName();}return;}
  if(!who)return;
  if(id==68){summarize();return;}
  if(id==39){hero.noMemo=!hero.noMemo;collectGoal();panelText();updateName();if(!saveHero())issue();return;}

@@ -37,5 +37,9 @@ int main(){
  json[0]=0;
  add(json,L"data: {\"type\":\"response.completed\",\"response\":{\"output\":[{\"content\":[{\"type\":\"output_text\",\"text\":\"OK\",\"annotations\":[{\"type\":\"url_citation\",\"url\":\"https://foreverdb.net/example\"}]}]}]}}\n");
  assert(events()&&eq(answer,L"OK")&&linkCount==1);
- assert(number(L"10,5")==1050);return 0;
+ assert(number(L"10,5")==1050);
+ add(hero.memo,L"private-note-test");add(previousGoal,L"other-topic-test");
+ hero.guide=3;lang=2;payload();assert(locate(body,L"Vesper Graves")&&locate(body,L"private-note-test")&&locate(body,L"other-topic-test"));
+ temporary=1;payload();assert(!locate(body,L"private-note-test")&&!locate(body,L"other-topic-test"));
+ temporary=0;hero.noMemo=1;payload();assert(!locate(body,L"private-note-test")&&!locate(body,L"other-topic-test"));return 0;
 }

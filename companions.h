@@ -17,7 +17,7 @@ static W* mood(){
 static void faceAt(H dc,int x,int y,int whoId,int state){
  int info[12]={40,256,-512,0x180001};
  SetStretchBltMode(dc,3);
- StretchDIBits(dc,x,y,64,64,(state%4)*64,(whoId*2+state/4)*64,64,64,faces,info,0,0x00cc0020);
+ StretchDIBits(dc,x,y,64,64,(state%4)*64,(7-whoId*2-state/4)*64,64,64,faces,info,0,0x00cc0020);
 }
 static void showMood(int id){
  expression=id;InvalidateRect(ui[35],0,0);

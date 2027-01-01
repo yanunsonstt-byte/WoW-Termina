@@ -14,7 +14,7 @@ static int protect(Blob*i,Blob*o){o->data=malloc(i->size);memcpy(o->data,i->data
 #define LocalFree free
 #include "journal.h"
 int main(){
- remove("test-journal.db");assert(initJournal(L"test-journal.db"));
+ assert(!initJournal(L"nonexistent-subfolder-for-tests/file.sqlite"));remove("test-journal.db");assert(initJournal(L"test-journal.db"));
  COPY(hero.name,L"A");COPY(hero.info,L"Nível=32");int a=saveHero();assert(a);
  assert(proposed(L"Subi quatro níveis",hero.info)==36);
  assert(reaction(L"Consegui!")==6&&reaction(L"Quase consegui")==5&&reaction(L"Não consegui")==5);
