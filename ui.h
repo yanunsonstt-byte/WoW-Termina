@@ -381,7 +381,7 @@ void start(void){
  inst=GetModuleHandleW(0);back=CreateSolidBrush(PANEL);chatBrush=CreateSolidBrush(DARK);editBrush=CreateSolidBrush(EDIT);
  wc.style=3;wc.proc=proc;wc.cls=wc.win=0;wc.inst=inst;wc.icon=CreateIconFromResourceEx(iconData,iconEnd-iconData,1,0x30000,32,32,0);wc.cursor=LoadCursorW(0,(W*)32512);wc.brush=back;wc.menu=0;wc.name=L"WoWTermina04";
  if(!RegisterClassW(&wc))ExitProcess(1);
- window=CreateWindowExW(0,wc.name,L"WoW Termina    /    1.1.1 Beta",0x02cf0000,0x80000000,0,1040,700,0,0,inst,0);
+ window=CreateWindowExW(0,wc.name,L"WoW Termina    /    1.1.2 Beta",0x02cf0000,0x80000000,0,1040,700,0,0,inst,0);
  if(!window)ExitProcess(2);
  font=face(L"Calibri",18,400);strong=face(L"Calibri",16,700);small=face(L"Calibri",15,400);
  logo=face(L"Palatino Linotype",56,700);heroFont=face(L"Palatino Linotype",37,700);serif=face(L"Palatino Linotype",21,700);richFont=face(L"Calibri",18,400);

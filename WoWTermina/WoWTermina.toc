@@ -4,6 +4,6 @@
 ## Notes-esES: Resumen local con /termina
 ## Notes-esMX: Resumen local con /termina
 ## Notes-ptBR: Resumo local de personagem com /termina
-## Version: 1.1.1
+## Version: 1.1.2
 ## IconTexture: Interface\AddOns\WoWTermina\Clock
 WoWTermina.lua

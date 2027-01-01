@@ -16,6 +16,8 @@ Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public class TerminaPreview {
+ [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr hwnd, int id);
+ [DllImport("user32.dll",EntryPoint="SendMessageW",CharSet=CharSet.Unicode)] public static extern IntPtr ReadText(IntPtr h,uint m,IntPtr w,System.Text.StringBuilder s);
  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT rect);
  [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
@@ -60,9 +62,64 @@ New-Item -ItemType Directory -Path $addons -Force | Out-Null
 New-Item -ItemType File -Path "$game\Wow.exe" | Out-Null
 New-Item 'HKCU:\Software\WoWTermina' -Force | Out-Null
 Set-ItemProperty 'HKCU:\Software\WoWTermina' GamePath $game
-Invoke-TerminaSetup '/S'
+function Open-Wizard {
+  $script:launcher=Start-Process $installer -PassThru
+  for($i=0;$i -lt 75;$i++){
+    $p=Get-Process -Name TerminaWizard -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like "*$ver*" } | Select-Object -First 1
+    if($p){$script:wh=$p.MainWindowHandle;Start-Sleep -Milliseconds 250;return}
+    if($launcher.HasExited){throw "Wizard quit prematurely $($launcher.ExitCode)"}
+    Start-Sleep -Milliseconds 200
+  }
+  throw 'Missing native wizard'
+}
+function Press-Wizard([int]$id) {
+  [void][TerminaPreview]::SendMessage($wh,273,$id,0)
+  Start-Sleep -Milliseconds 125
+}
+function Wait-Button([string]$expected) {
+  $b=[TerminaPreview]::GetDlgItem($wh,1)
+  $sb=New-Object Text.StringBuilder 160
+  for($i=0;$i -lt 120;$i++){
+    [void][TerminaPreview]::ReadText($b,13,160,$sb)
+    if($sb.ToString() -eq $expected){return}
+    Start-Sleep -Milliseconds 150
+  }
+  Save-Preview $wh 'error.png'
+  throw "Expected $expected, got $sb"
+}
+function Close-Wizard([int]$rc){
+  Press-Wizard 2
+  if(!$launcher.WaitForExit(10000) -or $launcher.ExitCode -ne $rc){throw "Wizard exit $($launcher.ExitCode) expected $rc"}
+}
+Open-Wizard
+Wait-Button 'Instalar Termina'
+Save-Preview $wh 'setup.png'
+Press-Wizard 3
+Wait-Button 'Install Termina'
+Press-Wizard 3
+Wait-Button 'Instalar Termina'
+Press-Wizard 3
+Press-Wizard 7
+Save-Preview $wh 'no-addon.png'
+Press-Wizard 7
+Press-Wizard 1
+Wait-Button 'Abrir Termina'
+Save-Preview $wh 'done.png'
+Close-Wizard 0
 if (!(Test-Path "$addons\WoWTermina\WoWTermina.toc")){throw 'Game addon copy failed'}
-Set-Content "$addons\WoWTermina\WoWTermina.lua" -Value 'old'
+# A conflicting destination must not be overwritten.
+New-Item -ItemType Directory -Path "$addons\.Termina-previous" -Force | Out-Null
+Set-Content "$addons\.Termina-previous\keep.txt" 'keep'
+Open-Wizard
+Wait-Button 'Atualizar Termina'
+Press-Wizard 1
+Wait-Button 'Abrir Termina'
+Save-Preview $wh 'partial.png'
+Close-Wizard 4
+if((Get-Content "$addons\.Termina-previous\keep.txt") -ne 'keep'){throw 'Backup modified'}
+Remove-Item "$addons\.Termina-previous\keep.txt"
+Remove-Item "$addons\.Termina-previous"
+Set-Content "$addons\WoWTermina\WoWTermina.lua" -Value 'old' 
 $expected=(Get-FileHash "WoW-Termina-$ver.exe").Hash
 if ((Get-FileHash $exe).Hash -ne $expected) {throw 'Wrong installed file'}
 $shell=New-Object -ComObject WScript.Shell

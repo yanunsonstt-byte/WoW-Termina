@@ -1,11 +1,8 @@
 !include "nsDialogs.nsh"
 Var Game
-Var PathEdit
-Var Opt
 Var InstallAddon
 Var Destination
 Var Backup
-Var AddonUI
 !macro say token pt en es
  LangString ${token} ${LANG_PORTUGUESEBR} "${pt}"
  LangString ${token} ${LANG_ENGLISH} "${en}"
@@ -45,6 +42,11 @@ Function DetectClient
  StrCpy $Result "$(SkipAddon)"
  ReadRegStr $Game HKCU "Software\WoWTermina" "GamePath"
  StrCmp $Game "" autodetect
+ Call ValidateClient
+ StrCmp $0 1 found
+ IfSilent stale
+ Goto autodetect
+ stale:
  StrCpy $InstallAddon 1
  Return
  autodetect:
@@ -62,47 +64,6 @@ Function DetectClient
  Return
  found:
  StrCpy $InstallAddon 1
-FunctionEnd
-Function SelectGame
- Pop $0
- nsDialogs::SelectFolderDialog "$(Where)" "$Game"
- Pop $0
- StrCmp $0 error finishPick
- ${NSD_SetText} $PathEdit "$0"
- ${NSD_Check} $Opt
- finishPick:
-FunctionEnd
-Function AddonPage
- !insertmacro MUI_HEADER_TEXT "WoW Forever" "$(Pick)"
- nsDialogs::Create 1018
- Pop $AddonUI
- SetCtlColors $AddonUI F4F0E9 151622
- ${NSD_CreateCheckbox} 8u 14u 275u 14u "$(Pick)"
- Pop $Opt
- SetCtlColors $Opt E5C48E 151622
- ${NSD_Check} $Opt
- ${NSD_CreateLabel} 8u 39u 275u 22u "$(Where)"
- Pop $0
- SetCtlColors $0 F4F0E9 151622
- ${NSD_CreateDirRequest} 8u 64u 275u 16u "$Game"
- Pop $PathEdit
- ${NSD_CreateButton} 8u 87u 95u 17u "$(Browse)"
- Pop $0
- ${NSD_OnClick} $0 SelectGame
- ${NSD_CreateLabel} 8u 119u 275u 16u "Interface\AddOns\WoWTermina"
- Pop $0
- SetCtlColors $0 95CCBD 151622
- nsDialogs::Show
-FunctionEnd
-Function AddonLeave
- ${NSD_GetState} $Opt $InstallAddon
- StrCmp $InstallAddon 1 0 skip
- ${NSD_GetText} $PathEdit $Game
- Call ValidateClient
- StrCmp $0 1 skip
- MessageBox MB_OK|MB_ICONEXCLAMATION "$(Bad)"
- Abort
- skip:
 FunctionEnd
 Function CopyAddon
  StrCmp $InstallAddon 1 retry
@@ -150,5 +111,6 @@ Function CopyAddon
  Rename "$Backup" "$Destination"
  problem:
  StrCpy $Result "$(FailedAddon)"
+ StrCmp $FromWizard 1 +2
  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$Result" /SD IDCANCEL IDRETRY retry
 FunctionEnd

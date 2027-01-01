@@ -1,4 +1,4 @@
-WoW Termina 1.1.1 · Test build
+WoW Termina 1.1.2 · Test build
 
 - Ajuda com F1 e dicas por controle em português, inglês e espanhol.
 - Menos trabalho na limpeza de memória, exibição de respostas e abertura do histórico.

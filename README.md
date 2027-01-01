@@ -1,4 +1,4 @@
-# WoW Termina · 1.1.1
+# WoW Termina · 1.1.2
 
 **Primeiros passos**  •  Pressione **F1** para ver as instruções. Passe o mouse em um botão ou use **Tab** para ler a dica. Escolha **Usar guia**, entre com ChatGPT e abra **Histórico** para criar seu perfil. Para conversar sem salvar o chat localmente, use **Temporário**.
 
@@ -16,7 +16,7 @@ Guia independente de WoW Forever. Cole um print com Ctrl + V e pergunte “Chegu
 
 **Já publicado na v1.0** — Perguntas com texto ou imagem, busca, calculadora e instalador. **Em teste na v1.1** — Diário por conta e personagem, quatro guias, comparação de tempos e instalação do addon no cliente. Esta branch não publica releases.
 
-1. Feche o Termina e o jogo. Para a versão pública, baixe o arquivo com Setup em Releases. Para testar a v1.1, abra o último teste aprovado desta branch em Actions, baixe o artefato windows e extraia o arquivo WoW-Termina-Setup-1.1.1.exe. O instalador ainda não tem assinatura de editor.
+1. Feche o Termina e o jogo. Para a versão pública, baixe o arquivo com Setup em Releases. Para testar a v1.1, abra o último teste aprovado desta branch em Actions, baixe o artefato windows e extraia o arquivo WoW-Termina-Setup-1.1.2.exe. O instalador ainda não tem assinatura de editor.
 2. Confira a pasta do cliente com Interface. Se preferir instalar só o assistente, desmarque o addon. O destino do aplicativo é %LOCALAPPDATA%\Programs\WoW Termina. Para instalar o addon manualmente, copie WoWTermina para Interface\AddOns.
 3. Escolha um retrato. Clique nas quatro opções abaixo para alternar estilo, profundidade, movimento e sugestões. Confirme e entre com ChatGPT pelo navegador. Confira o plano, as permissões e os limites em Uso. Não compartilhe códigos nem URLs de login.
 4. No jogo, fora de combate, use /termina e Ctrl+C. Cole em Personagem, confira nome e reino e salve em Histórico. Use um perfil distinto por personagem. O resumo do addon inclui nome, classe, nível, facção, reino, zona, saldo e profissões quando disponíveis. Edite antes de enviar.
