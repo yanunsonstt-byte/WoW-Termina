@@ -1,4 +1,4 @@
-// WoW Termina 1.1.0 - portable Windows x64
+// WoW Termina 1.1.1 - portable Windows x64
 #include <stddef.h>
 typedef wchar_t W;
 typedef unsigned int U;
@@ -146,13 +146,26 @@ extern U GetLastError(void);
 static void phase(int step){
  stage=step;httpCode=netCode=0;PostMessageW(window,0x8002,step,0);
 }
+// Track high-water marks across refresh, retries and the final request.
+// SSE parsing inserts NULs, so never infer the response length after parsing.
+static U bodyEnd,requestEnd,rawEnd,jsonEnd;
+static void eraseTransfers(){
+ clear(body,bodyEnd);clear(json,jsonEnd);
+ for(U i=0;i<requestEnd;i++)((volatile char*)request)[i]=0;
+ for(U i=0;i<rawEnd;i++)((volatile char*)raw)[i]=0;
+ bodyEnd=requestEnd=rawEnd=jsonEnd=0;
+}
 static int http(W*server,W*path,int post,int bearer){
  H s=0,c=0,r=0;U statusCode=0,size=4,off=0,n,policy=0;int ok=0;
  error=TR(L"Falha de conexão com a OpenAI.",L"Cannot connect to OpenAI.",L"No se pudo conectar a OpenAI.");
- if(bearer&&post){cursor=0;streamed=0;}
+ if(bearer&&post){cursor=scan=0;streamed=0;}
  int bytes=post?WideCharToMultiByte(65001,0,body,-1,request,sizeof request,0,0)-1:0;
+ if(post){
+ U used=len(body)+1;if(used>bodyEnd)bodyEnd=used;
+ used=bytes<0?sizeof request:(U)bytes+1;if(used>requestEnd)requestEnd=used;
+ }
  if(bytes<0)goto done;
- s=WinHttpOpen(L"WoWTermina/1.1.0",4,0,0,0);if(!s)s=WinHttpOpen(L"WoWTermina/1.1.0",0,0,0,0);if(!s)goto done;
+ s=WinHttpOpen(L"WoWTermina/1.1.1",4,0,0,0);if(!s)s=WinHttpOpen(L"WoWTermina/1.1.1",0,0,0,0);if(!s)goto done;
  WinHttpSetTimeouts(s,12000,15000,30000,100000);
  c=WinHttpConnect(s,server,443,0);if(!c)goto done;
  r=WinHttpOpenRequest(c,post?L"POST":L"GET",path,0,0,0,0x800000);if(!r)goto done;
@@ -166,9 +179,12 @@ static int http(W*server,W*path,int post,int bearer){
  error=statusCode==401?TR(L"Sessão expirada. Saia e entre de novo.",L"Session expired. Sign out and back in.",L"Sesión caducada. Sal y vuelve a entrar."):statusCode==429?TR(L"Limite atingido. Veja Uso e aguarde a renovação.",L"Limit reached. Check Usage and wait for reset.",L"Límite alcanzado. Revisa Uso y espera la renovación."):statusCode==403?TR(L"Plano sem permissão para esta operação.",L"Your plan does not allow this action.",L"Tu plan no permite esta acción."):statusCode==400?TR(L"Solicitação recusada. Confira a autorização.",L"Request denied. Check permissions.",L"Solicitud denegada. Revisa los permisos."):TR(L"Serviço indisponível. Tente mais tarde.",L"Service unavailable. Try later.",L"Servicio no disponible. Inténtalo más tarde.");goto done;}
  do{if(off>=MAX-1){error=TR(L"Resposta muito grande. Tente uma pergunta menor.",L"Response too large. Try a shorter question.",L"Respuesta demasiado larga. Prueba una pregunta más corta.");goto done;}if(!WinHttpReadData(r,raw+off,MAX-1-off,&n))goto done;off+=n;if(bearer&&post&&n)partial(off);}while(n);
  raw[off]=0;
- ok=!!MultiByteToWideChar(65001,8,raw,-1,json,MAX);
+ U converted=MultiByteToWideChar(65001,8,raw,off+1,json,MAX);
+ ok=converted!=0;
+ if(!ok)jsonEnd=MAX;else if(converted>jsonEnd)jsonEnd=converted;
  done:
  if(!ok&&!httpCode)netCode=GetLastError();
+ if(off+1>rawEnd)rawEnd=off+1;
  clear(headers,cap(headers));
  if(r)WinHttpCloseHandle(r);if(c)WinHttpCloseHandle(c);if(s)WinHttpCloseHandle(s);
  if(ok)error=0;return ok;
@@ -323,9 +339,7 @@ static U worker(H arg){
  else error=TR(L"Pesquisa recusada. Tente outro modelo do plano.",L"Search rejected. Try another model.",L"Búsqueda rechazada. Prueba otro modelo.");}}
  if(httpCode==401){connected=0;models=0;discard();clear(key,cap(key));clear(renewal,cap(renewal));}
 
- clear(body,cap(body));clear(json,cap(json));
- for(U i=0;i<sizeof request;i++)((volatile char*)request)[i]=0;
- for(U i=0;i<sizeof raw;i++)((volatile char*)raw)[i]=0;
+ eraseTransfers();
  PostMessageW(window,0x8001,0,0);return 0;
 }
 static int calculated;

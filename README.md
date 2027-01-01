@@ -1,4 +1,10 @@
-# WoW Termina · 1.1.0
+# WoW Termina · 1.1.1
+
+**Primeiros passos**  •  Pressione **F1** para ver as instruções. Passe o mouse em um botão ou use **Tab** para ler a dica. Escolha **Usar guia**, entre com ChatGPT e abra **Histórico** para criar seu perfil. Para conversar sem salvar o chat localmente, use **Temporário**.
+
+**Getting started**  •  Press **F1** for instructions. Hover or press **Tab** for hints. Select **Use guide**, sign in and open **History** to create a profile. Choose **Private** for no local chat history.
+
+**Primeros pasos**  •  Pulsa **F1** para ver las instrucciones. Pasa el ratón o usa **Tab** para ver las pistas. Elige **Usar guía**, inicia sesión y abre **Historial** para crear tu perfil. Elige **Temporal** para no guardar chats locales.
 
 **Versão de testes / Test build / Versión de prueba** · Windows 10/11 x64
 
@@ -10,11 +16,11 @@ Guia independente de WoW Forever. Cole um print com Ctrl + V e pergunte “Chegu
 
 **Já publicado na v1.0** — Perguntas com texto ou imagem, busca, calculadora e instalador. **Em teste na v1.1** — Diário por conta e personagem, quatro guias, comparação de tempos e instalação do addon no cliente. Esta branch não publica releases.
 
-1. Feche o Termina e o jogo. Para a versão pública, baixe o arquivo com Setup em Releases. Para testar a v1.1, abra o último teste aprovado desta branch em Actions, baixe o artefato windows e extraia o arquivo WoW-Termina-Setup-1.1.0.exe. O instalador ainda não tem assinatura de editor.
+1. Feche o Termina e o jogo. Para a versão pública, baixe o arquivo com Setup em Releases. Para testar a v1.1, abra o último teste aprovado desta branch em Actions, baixe o artefato windows e extraia o arquivo WoW-Termina-Setup-1.1.1.exe. O instalador ainda não tem assinatura de editor.
 2. Confira a pasta do cliente com Interface. Se preferir instalar só o assistente, desmarque o addon. O destino do aplicativo é %LOCALAPPDATA%\Programs\WoW Termina. Para instalar o addon manualmente, copie WoWTermina para Interface\AddOns.
 3. Escolha um retrato. Clique nas quatro opções abaixo para alternar estilo, profundidade, movimento e sugestões. Confirme e entre com ChatGPT pelo navegador. Confira o plano, as permissões e os limites em Uso. Não compartilhe códigos nem URLs de login.
-4. No jogo, fora de combate, use /termina e Ctrl+C. Cole em Personagem, confira nome e reino e salve em Diário. Use um perfil distinto por personagem. O resumo do addon inclui nome, classe, nível, facção, reino, zona, saldo e profissões quando disponíveis. Edite antes de enviar.
-5. Em Diário, use Conversas para abrir o histórico. Digite texto no campo de busca para filtrar por título ou mensagem. Para mudar o título do chat aberto, digite o novo nome e use Renomear. Use Resumo para conferir o contexto salvo e Salvar para guardar suas notas. Nova conversa preserva o histórico.
+4. No jogo, fora de combate, use /termina e Ctrl+C. Cole em Personagem, confira nome e reino e salve em Histórico. Use um perfil distinto por personagem. O resumo do addon inclui nome, classe, nível, facção, reino, zona, saldo e profissões quando disponíveis. Edite antes de enviar.
+5. Em Histórico, use Conversas para abrir o histórico. Digite texto no campo de busca para filtrar por título ou mensagem. Para mudar o título do chat aberto, digite o novo nome e use Renomear. Use Resumo para conferir o contexto salvo e Salvar para guardar suas notas. Nova conversa preserva o histórico.
 6. Win + Shift + S recorta a tela. Ctrl + V cola no campo de pergunta. Win + H ativa o ditado do Windows. Enter envia e Shift + Enter quebra a linha. Ctrl + Alt + T mostra ou oculta o assistente.
 
 ### Dados e privacidade
@@ -34,7 +40,7 @@ Ao enviar, a OpenAI recebe o perfil informado, a pergunta, o anexo confirmado, a
 
 ### Astra, Sol e outros modelos
 
-A persona muda a voz, o estilo muda como o assunto é ensinado e o modelo processa a pergunta. Use **Comparar IA** para consultar a latência local por modelo. Antes de três medições aparece o último tempo, depois a mediana das três últimas. Não há chamadas adicionais nem telemetria. A lista depende da conta.
+A persona muda a voz, o estilo muda como o assunto é ensinado e o modelo processa a pergunta. Use **Tempo da IA** para consultar a latência local por modelo. Antes de três medições aparece o último tempo, depois a mediana das três últimas. Não há chamadas adicionais nem telemetria. A lista depende da conta.
 
 | Caso | O que conferir antes de escolher |
 |---|---|
@@ -49,13 +55,13 @@ Astra e Sol ainda não foram comparados em conta real. Não há vencedor confirm
 
 Independent WoW Forever companion. The public 1.0 release includes chat, screenshots and web search. This 1.1 test branch adds local journals, mentors, model timings and addon installation. Close the game, run Setup and confirm the client folder or deselect the addon. Sign in through the browser. Use /termina outside combat, copy and paste into Character. Check your details before sending. Save a separate profile per character in Journal. Select a portrait to choose teaching style and depth. Win + Shift + S takes a screenshot. Paste with Ctrl + V.
 
-Journal text uses Windows DPAPI. Exports are unencrypted. Deleting a chat also deletes the account backup. Temporary chats are not stored. OpenAI receives the provided profile, prompt, confirmed image, up to four recent exchanges and, when enabled, notes and a prior question excerpt. Search can involve third parties. Compare AI shows local timings, not quality scores. Check image support and sources. Astra and Sol have not been benchmarked. Usage depends on the plan. Never share login codes. Unsigned test build.
+Journal text uses Windows DPAPI. Exports are unencrypted. Deleting a chat also deletes the account backup. Temporary chats are not stored. OpenAI receives the provided profile, prompt, confirmed image, up to four recent exchanges and, when enabled, notes and a prior question excerpt. Search can involve third parties. AI response time shows local timings, not quality scores. Check image support and sources. Astra and Sol have not been benchmarked. Usage depends on the plan. Never share login codes. Unsigned test build.
 
 ## Español
 
 Guía independiente para WoW Forever. La versión pública 1.0 incluye chat, capturas y búsquedas. La rama 1.1 prueba el diario, los guías, los tiempos de respuesta y la instalación del addon. Cierra el juego, ejecuta Setup y elige la carpeta del cliente o desmarca el addon. Inicia sesión desde el navegador. Fuera de combate usa /termina, copia y pega en Personaje. Revisa los datos antes de enviarlos. Guarda un perfil por personaje en Diario. Pulsa el retrato para elegir estilo y profundidad. Recorta con Win + Shift + S y pega con Ctrl + V.
 
-El diario usa DPAPI de Windows. Las exportaciones son texto sin cifrar. Eliminar un chat también borra la copia de la cuenta. El modo temporal no guarda chats. OpenAI recibe el perfil, la pregunta, la imagen confirmada, hasta cuatro intercambios y, si está activada la memoria, las notas y parte de una pregunta anterior. La búsqueda puede usar terceros. Comparar IA muestra tiempos locales. Verifica imágenes y fuentes. Astra y Sol no se han comparado en una cuenta real. El uso depende del plan. Nunca compartas códigos. Versión de prueba sin firma.
+El diario usa DPAPI de Windows. Las exportaciones son texto sin cifrar. Eliminar un chat también borra la copia de la cuenta. El modo temporal no guarda chats. OpenAI recibe el perfil, la pregunta, la imagen confirmada, hasta cuatro intercambios y, si está activada la memoria, las notas y parte de una pregunta anterior. La búsqueda puede usar terceros. Tiempo de la IA muestra tiempos locales. Verifica imágenes y fuentes. Astra y Sol no se han comparado en una cuenta real. El uso depende del plan. Nunca compartas códigos. Versión de prueba sin firma.
 
 ## Development
 

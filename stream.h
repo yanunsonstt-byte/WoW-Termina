@@ -26,15 +26,21 @@ static int events(){
  return 0;
 }
 #ifndef SIM
-static U cursor;static int streamed;
+static U cursor,scan;static int streamed;
 static void partial(U end){
- static W line[32768],piece[8200];
- for(U i=cursor;i<end;i++)if(raw[i]=='\n'){
+ static W line[32768],piece[8200],batch[8200];U used=0;
+ // Consume each byte once even when one event spans many reads.
+ for(U i=scan;i<end;i++)if(raw[i]=='\n'){
  U start=cursor;cursor=i+1;
  if(i-start<6||i-start>=cap(line)||raw[start]!='d')continue;
  int n=MultiByteToWideChar(65001,8,raw+start,i-start,line,cap(line)-1);if(n<6)continue;line[n]=0;
  W*v=ws(line+5);
  if(prefix(line,L"data:")&&matches(v,L"type",L"response.output_text.delta")&&*read(v,"delta",piece)){
- SendMessageW(window,0x8010,0,(N)piece);streamed=1;}
+ U k=len(piece);
+ if(used+k>=cap(batch)){batch[used]=0;SendMessageW(window,0x8010,0,(N)batch);used=0;}
+ for(U j=0;j<k;j++)batch[used++]=piece[j];
  }}
+ scan=end;
+ if(used){batch[used]=0;SendMessageW(window,0x8010,0,(N)batch);streamed=1;}
+}
 #endif

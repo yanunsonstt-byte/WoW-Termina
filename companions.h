@@ -12,7 +12,7 @@ static W* mood(){
  case 5:return TR(L"Apoio",L"Encouragement",L"Ánimo");
  case 6:return TR(L"Vitória!",L"Victory!",L"¡Victoria!");
  case 7:return TR(L"Atenção",L"Attention",L"Atención");
- default:return TR(L"Meu guia",L"My guide",L"Mi guía");
+ default:return TR(L"Trocar guia",L"Change guide",L"Cambiar guía");
  }}
 static void faceAt(H dc,int x,int y,int whoId,int state){
  int info[12]={40,256,-512,0x180001};
@@ -33,21 +33,33 @@ static void paintGuide(Draw*d){
 static void updateName();
 static void panelText(){
  #define LABEL(i,a,b,c) SetWindowTextW(ui[i],TR(L##a,L##b,L##c))
- LABEL(36,"Diário","Journal","Diario");LABEL(37,"Comparar IA","Compare AI","Comparar IA");
+ LABEL(36,"Diário","Journal","Diario");LABEL(37,"Tempo da IA","AI response time","Tiempo de la IA");
+ LABEL(69,"Ajuda  ·  F1","Help  ·  F1","Ayuda  ·  F1");
+ LABEL(73,"Estilo do guia","Teaching style","Estilo de guía");
+ LABEL(74,"Explicação","Explanation","Explicación");
+ LABEL(75,"Retrato","Portrait","Retrato");
+ LABEL(76,"Dicas extras","Extra tips","Consejos extra");
+ if(page==2){
+ LABEL(71,"Como escolher","Choosing your guide","Cómo elegir");
+ LABEL(72,"Clique em um retrato. Use os quatro botões para alternar as opções e confirme em Usar guia. Você pode trocar depois pelo retrato no topo.","Pick a portrait. Click the four buttons to cycle through settings and select Use guide. You can change later from the top portrait.","Elige un retrato. Pulsa los cuatro botones para alternar opciones y confirma en Usar guía. Puedes cambiar desde el retrato superior.");
+ }else{
+ LABEL(71,"Perfil e histórico","Profile and history","Perfil e historial");
+ LABEL(72,"Crie um perfil por personagem. Para retomar um chat, clique em Conversas. Para filtrar, escreva uma palavra antes de abrir a lista.","Create one profile per character. Open Chats to resume a conversation. Type a keyword first to filter the list.","Crea un perfil por personaje. Abre Conversaciones para retomar un chat. Escribe una palabra antes para filtrar la lista.");
+ }
  LABEL(40,"Nome e reino","Name and realm","Nombre y reino");LABEL(42,"Criar perfil","Create profile","Crear perfil");
  LABEL(43,"Trocar perfil","Switch hero","Cambiar perfil");
  LABEL(44,"Memória editável • contexto enviado","Editable memory • shared context","Memoria editable • contexto enviado");
- LABEL(46,"Salvar","Save","Guardar");LABEL(47,"Buscar ou renomear","Search or rename","Buscar o renombrar");
+ LABEL(46,"Salvar perfil","Save profile","Guardar perfil");LABEL(47,"Buscar ou renomear","Search or rename","Buscar o renombrar");
  LABEL(49,"Conversas","Chats","Conversaciones");LABEL(50,"Renomear","Rename","Renombrar");
- LABEL(51,"Exportar","Export","Exportar");LABEL(52,"Excluir chat","Delete chat","Borrar chat");
+ LABEL(51,"Salvar em TXT","Save as TXT","Guardar TXT");LABEL(52,"Excluir chat","Delete chat","Borrar chat");
  LABEL(53,"Excluir perfil","Delete profile","Borrar perfil");LABEL(54,"Voltar","Back","Volver");
- LABEL(68,"Resumo","Summary","Resumen");LABEL(55,"Backup","Backup","Copia");LABEL(56,"Restaurar","Restore","Restaurar");
+ LABEL(68,"Ver resumo","View summary","Ver resumen");LABEL(55,"Criar backup","Back up","Crear copia");LABEL(56,"Restaurar","Restore","Restaurar");
  LABEL(57,"Escolha um guia e clique nas opções abaixo para ajustá-lo.","Pick a guide and click the options below to customize.","Elige una guía y pulsa las opciones para personalizarla.");
  for(int i=0;i<4;i++)SetWindowTextW(ui[58+i],guides[i]);
  LABEL(62,"Estilo","Style","Estilo");LABEL(63,"Detalhe","Depth","Detalle");
  LABEL(64,"Retrato","Portrait","Retrato");LABEL(65,"Sugestões","Suggestions","Sugerencias");
- LABEL(66,"Confirmar","Confirm","Confirmar");
- SetWindowTextW(ui[38],temporary?TR(L"Encerrar privado",L"Exit private",L"Salir de privado"):TR(L"Temporário",L"Private",L"Temporal"));
+ LABEL(66,"Usar guia","Use guide","Usar guía");
+ SetWindowTextW(ui[38],temporary?TR(L"Sair do temporário",L"Exit private",L"Salir de privado"):TR(L"Temporário",L"Private",L"Temporal"));
  SetWindowTextW(ui[39],hero.noMemo?TR(L"Ativar memória",L"Enable memory",L"Activar memoria"):TR(L"Pausar memória",L"Pause memory",L"Pausar memoria"));
  #undef LABEL
 }
@@ -78,7 +90,13 @@ static void card(Draw*d){
  text(d->dc,2,72,w-4,22,small,guides[k],INK,1);
  text(d->dc,2,95,w-4,19,small,k<2?TR(L"Aliança",L"Alliance",L"Alianza"):TR(L"Horda",L"Horde",L"Horda"),k<2?MINT:GOLD,1);
 }
+static void hintLayout(){
+ int l=mid+24,w=span-48;
+ place(70,l,page?ch-72:ch-184,w,22);
+ place(71,l,ch-153,w,26);place(72,l,ch-122,w,47);
+}
 static void panelLayout(){
+ hintLayout();
  int l=mid+18,w=span-36,y=topY+98,q=w/4;
  place(35,l,topY+19,w-300,68);place(36,x1-311,topY+54,136,31);place(37,x1-163,topY+54,145,31);
  place(38,mid+271,ch-81,135,34);
@@ -88,9 +106,10 @@ static void panelLayout(){
  place(47,l,y+142,w-5,20);place(48,l,y+164,2*q-6,26);place(49,l+2*q,y+164,q-4,26);place(50,l+3*q,y+164,q,26);
  place(68,l+3*q,y+200,q-5,28);place(51,l,y+200,q-5,28);place(52,l+q,y+200,q-5,28);place(53,l+2*q,y+200,q-5,28);
  place(54,l+3*q,y+235,q,28);place(55,l,y+235,q-5,28);place(56,l+q,y+235,q-5,28);
- place(57,l,y,w,26);for(int j=0;j<4;j++){place(58+j,l+j*q,y+32,q-5,118);place(62+j,l+j*q,y+191,q-5,31);}
- place(67,l,y+155,w,30);place(66,l+2*q,y+235,q-5,28);
+ place(57,l,y,w,26);for(int j=0;j<4;j++){place(58+j,l+j*q,y+32,q-5,118);place(73+j,l+j*q,y+179,q-5,20);place(62+j,l+j*q,y+200,q-5,30);}
+ place(67,l,y+153,w,24);place(66,l+2*q,y+235,q-5,28);
 }
+static void pageFocus(){SetFocus(page==1?ui[41]:page==2?ui[58+selected]:ask);}
 static void openPage(int p){
  page=p;
  if(p==1){SetWindowTextW(ui[41],hero.name);SetWindowTextW(ui[45],hero.memo);SetWindowTextW(ui[48],L"");}
@@ -98,9 +117,15 @@ static void openPage(int p){
  panelText();updateName();if(p==2)previewLabels();
  for(int i=39;i<=68;i++)ShowWindow(ui[i],(p==1&&(i<=56||i==68))||(p==2&&(i==54||(i>=57&&i<=67)))?5:0);
  ShowWindow(chat,p?0:5);
- SetFocus(p==1?ui[41]:p==2?ui[58+selected]:ask);
+ for(int i=71;i<=76;i++)ShowWindow(ui[i],i<=72?(p?5:0):(p==2?5:0));
+ int composer[]={1,10,11,23,38};
+ for(int i=0;i<5;i++)ShowWindow(ui[composer[i]],p?0:5);
+ if(ready)hintLayout();
+ hintId=-1;explain(0);pageFocus();
 }
 static void makePanels(){
+ button(69,L"");
+ for(int i=70;i<=76;i++)make(L"STATIC",L"",i,i>=73?1:0,i==71?serif:i==72?font:small);
  for(int i=35;i<=68;i++){
  if(i==41||i==45||i==48)field(i,i==41?119:i==45?1199:95,i==45);
  else if(i==40||i==44||i==47||i==57||i==67)make(L"STATIC",L"",i,0,small);

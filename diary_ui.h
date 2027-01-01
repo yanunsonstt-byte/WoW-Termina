@@ -41,7 +41,7 @@ static void collectGoal(){
 }
 static void updateName(){
  static W buf[150];buf[0]=0;
- add(buf,TR(L"Diário",L"Journal",L"Diario"));if(who){add(buf,L" · ");add(buf,hero.name);}
+ add(buf,TR(L"Histórico",L"History",L"Historial"));
  SetWindowTextW(ui[36],buf);InvalidateRect(ui[35],0,1);
 }
 static void stamp(W*d){
@@ -58,6 +58,7 @@ static void replay(int id){
  resetChat();thread=id;collectGoal();if(!thread)return;
  H st=query("select id,data from diary where h=?1 and c=?2 and kind=3 order by id",who,thread);
  if(!st){issue();return;}
+ replaying=1;if(!page)SendMessageW(chat,207,0,0);
  int rc;while((rc=sqlite3_step(st))==100){
  if(!readData(st,&turn,sizeof turn)||(U)turn.guide>3){issue();break;}
  if(welcome){SetWindowTextW(chat,L"");welcome=0;}
@@ -66,7 +67,9 @@ static void replay(int id){
  if(*answer){remember();put(answer,INK,0);}else put(TR(L"Resposta interrompida",L"Interrupted",L"Interrumpida"),DIM,0);
  put(L"\r\n",INK,0);put(turn.refs,MINT,0);put(L"\r\n",INK,0);
  }
- sqlite3_finalize(st);showMood(0);
+ sqlite3_finalize(st);replaying=0;
+ SendMessageW(chat,183,0,0);if(!page)SendMessageW(chat,207,1,0);
+ InvalidateRect(chat,0,0);if(rc!=101)issue();showMood(0);
 }
 static void switchHero(int id){
  if(!loadHero(id)){issue();return;}
@@ -90,7 +93,7 @@ static void levelCheck(){
  else{add(profile,L" | Level=");add(profile,num);}
  SetWindowTextW(prof,profile);}
  }
- COPY(hero.info,profile);if(!saveHero())issue();
+ if(!eq(hero.info,profile)){COPY(hero.info,profile);if(!saveHero())issue();}
 }
 static void recordStart(){
  activeRow=0;storeError=0;
@@ -128,16 +131,18 @@ static int writeText(H f,W*s){
  static char buf[120000];U wrote;int size=WideCharToMultiByte(65001,0,s,-1,buf,sizeof buf,0,0);
  return size>0&&WriteFile(f,buf,size-1,&wrote,0)&&wrote==size-1&&WriteFile(f,"\r\n",2,&wrote,0)&&wrote==2;
 }
+extern int MoveFileExW(W*,W*,U);
 static void exportDiary(){
  if(!thread||!confirm(TR(L"Exportar texto sem proteção? Pode conter dados pessoais.",L"Export plaintext? It may contain private data.",L"¿Exportar texto sin proteger? Puede incluir datos personales.")))return;
  Dialog d={0};static W path[520];COPY(path,L"Termina.txt");d.size=sizeof d;d.owner=window;d.file=path;d.max=520;d.flags=0x80a;d.def=L"txt";d.filter=L"Text\0*.txt\0";
  if(!GetSaveFileNameW(&d))return;
- H f=CreateFileW(path,0x40000000,0,0,2,128,0);if((N)f==-1){issue();return;}
+ static W temp[540];COPY(temp,path);add(temp,L".termina.tmp");
+ H f=CreateFileW(temp,0x40000000,0,0,1,128,0);if((N)f==-1){issue();return;}
  H st=query("select id,data from diary where h=?1 and c=?2 order by id",who,thread);int ok=!!st;
- if(st){while(ok&&sqlite3_step(st)==100)ok=readData(st,&turn,sizeof turn)&&(U)turn.guide<4&&writeText(f,turn.date)&&writeText(f,turn.q)&&writeText(f,guides[turn.guide])&&writeText(f,turn.a)&&writeText(f,turn.refs);sqlite3_finalize(st);}
- CloseHandle(f);if(!ok)issue();else tip(TR(L"Exportado.",L"Exported.",L"Exportado."));
+ if(st){int rc=0;while(ok&&(rc=sqlite3_step(st))==100)ok=readData(st,&turn,sizeof turn)&&(U)turn.guide<4&&writeText(f,turn.date)&&writeText(f,turn.q)&&writeText(f,guides[turn.guide])&&writeText(f,turn.a)&&writeText(f,turn.refs);if(rc!=101)ok=0;sqlite3_finalize(st);}
+ if(!CloseHandle(f)||!ok||!MoveFileExW(temp,path,9)){DeleteFileW(temp);issue();}else tip(TR(L"Exportado.",L"Exported.",L"Exportado."));
 }
-extern int MoveFileExW(W*,W*,U);
+
 static void snapshot(int restore){
  if(!confirm(restore?TR(L"Substituir o diário desta conta pelo backup?",L"Replace this account's journal with the backup?",L"¿Reemplazar el diario con la copia?"):TR(L"Salvar backup local protegido do diário desta conta?",L"Save an encrypted backup for this account?",L"¿Guardar una copia protegida?")))return;
  static W stage[560];COPY(stage,dbFile);add(stage,L".tmp");
@@ -187,13 +192,16 @@ static void extra(int id){
  GetWindowTextW(ui[45],hero.memo,1200);COPY(hero.info,profile);}
  COPY(hero.name,label);int fresh=!who;if(!saveHero()){issue();return;}
  if(fresh){SetWindowTextW(prof,hero.info);thread=count=activeRow=0;clear(history[0],8*8200);previousGoal[0]=0;intro();openPage(0);showMood(1);}else{openPage(0);updateName();}return;}
- if(!who)return;
+ if(!who){tip(TR(L"Primeiro crie um perfil com nome e reino.",L"Create a profile with name and realm first.",L"Primero crea un perfil con nombre y reino."));return;}
+ if((id==50||id==51||id==52)&&!thread){tip(TR(L"Abra uma conversa em Conversas primeiro.",L"Open a conversation in Chats first.",L"Abre una conversación primero."));return;}
  if(id==68){summarize();return;}
  if(id==39){hero.noMemo=!hero.noMemo;collectGoal();panelText();updateName();if(!saveHero())issue();return;}
  if(id==49){chooseEntry(0);return;}
  if(id==50&&thread){GetWindowTextW(ui[48],title.title,96);if(*ws(title.title)&&!writeData(thread,2,who,0,&title,sizeof title))issue();else SetWindowTextW(ui[48],L"");return;}
  if(id==51){exportDiary();return;}
- if((id==53||(id==52&&thread))&&confirm(TR(L"Excluir a seleção e o backup local desta conta? A ação é permanente.",L"Delete the selection and this account's local backup permanently?",L"¿Borrar la selección y la copia local de esta cuenta?"))){
+ if((id==53||(id==52&&thread))&&confirm(id==53?
+ TR(L"Apagar este perfil, todas as suas conversas e a cópia de segurança da conta? Não é possível desfazer.",L"Delete this profile, all its chats and the account backup? This cannot be undone.",L"¿Borrar este perfil, todos sus chats y la copia de la cuenta? Es irreversible."):
+ TR(L"Apagar a conversa aberta e a cópia de segurança da conta? Não é possível desfazer.",L"Delete the open chat and the account backup? This cannot be undone.",L"¿Borrar el chat abierto y la copia de la cuenta? Es irreversible."))){
  if(!DeleteFileW(backupFile)&&GetLastError()!=2){issue();return;}
  if(!deleteDiary(id==53)){issue();return;}
  if(id==53){who=0;clear((W*)&hero,sizeof hero/2);SetWindowTextW(prof,L"");}

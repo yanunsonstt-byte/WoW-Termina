@@ -41,6 +41,7 @@ static int convertDib(H data){
  if(bitmap)GdipDisposeImage(bitmap);GdiplusShutdown(token);}
  GlobalUnlock(data);return n;
 }
+static void attachmentOff(void);
 static int pasteImage(int explicitClick){
  U fmt=RegisterClipboardFormatW(L"PNG");int hasPng=fmt&&IsClipboardFormatAvailable(fmt);
  if(!hasPng&&!IsClipboardFormatAvailable(8)){if(explicitClick)tip(TR(L"Copie uma captura com WIN + SHIFT + S.",L"Take a screenshot with WIN + SHIFT + S.",L"Haz una captura con WIN + SHIFT + S."));return 0;}
@@ -49,10 +50,10 @@ static int pasteImage(int explicitClick){
  if(!n&&IsClipboardFormatAvailable(8))n=convertDib(GetClipboardData(8));
  CloseClipboard();
  if(!n){tip(TR(L"Não consegui colar. Recorte uma área menor ou anexe um PNG/JPG de até 3 MB.",L"Paste failed. Crop a smaller area or attach a PNG/JPG up to 3 MB.",L"No se pudo pegar. Recorta un área menor o adjunta un PNG/JPG de hasta 3 MB."));return 1;}
- U size=cap(img64);jpeg=0;withImage=CryptBinaryToStringW(clip,n,0x40000001,img64,&size);
+ clear(img64,len(img64));U size=cap(img64);jpeg=0;withImage=CryptBinaryToStringW(clip,n,0x40000001,img64,&size);
  for(int i=0;i<n;i++)((volatile B*)clip)[i]=0;
  if(withImage){SetWindowTextW(ui[10],TR(L"×  Remover",L"×  Remove",L"×  Quitar"));tip(TR(L"Print colado. Escreva sua pergunta e confirme o envio.",L"Screenshot attached. Ask your question and confirm sending.",L"Captura adjunta. Escribe tu pregunta y confirma el envío."));SetFocus(ask);}
- else tip(TR(L"Erro ao preparar a imagem.",L"Cannot prepare image.",L"Error al preparar la imagen."));
+ else {clear(img64,cap(img64));attachmentOff();tip(TR(L"Erro ao preparar a imagem.",L"Cannot prepare image.",L"Error al preparar la imagen."));}
  return 1;
 }
 #endif

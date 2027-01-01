@@ -27,6 +27,8 @@ static int schema(){
 static int initJournal(W*path){
  if(sqlite3_open16(path,&db)||!schema()||!run("begin immediate",0,0)||
  !run("create table if not exists diary(id integer primary key autoincrement,kind integer,h integer,c integer,data blob)",0,0)||
+ !run("create index if not exists diary_character on diary(h,kind,id)",0,0)||
+ !run("create index if not exists diary_chat on diary(h,c,kind,id)",0,0)||
  !run("pragma user_version=1",0,0)||!run("commit",0,0)){
  if(db)sqlite3_close(db);db=0;return 0;}return 1;
 }
