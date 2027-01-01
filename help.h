@@ -44,6 +44,10 @@ static const W* hint(int id){
  case 65:return TR(L"Ative ou desative sugestões de próximos passos.",L"Turn suggestions for next steps on or off.",L"Activa o desactiva sugerencias de próximos pasos.");
  case 66:return TR(L"Aplica o guia e suas escolhas e continua para a próxima tela.",L"Apply this guide and settings and continue.",L"Aplica la guía y tus opciones y continúa.");
  case 68:return TR(L"Confira os dados salvos e as notas que o guia pode usar.",L"Review saved details and notes your guide can use.",L"Revisa los datos y notas que puede usar tu guía.");
+ case 78:return TR(L"Dicas práticas sem login e perguntas prontas para personalizar.",L"Tips without sign-in and editable questions.",L"Consejos sin cuenta y preguntas editables.");
+ case 79:case 80:case 81:case 82:case 83:case 84:case 85:case 86:case 88:return TR(L"Escolha um tema. A dica é local e não consome o plano.",L"Pick a topic. Local tips do not use your plan.",L"Elige un tema. Los consejos locales no consumen tu plan.");
+ case 87:return TR(L"Acrescenta uma pergunta ao rascunho. Nada é enviado ainda.",L"Append a question to your draft without sending it.",L"Añade una pregunta al borrador sin enviarla.");
+ case 89:return TR(L"Abre o guia oficial para iniciantes do Forever no navegador.",L"Open Blizzard’s Forever starter guide in a browser.",L"Abre la guía oficial para principiantes en el navegador.");
  case 69:return TR(L"Abre o guia rápido. Você também pode pressionar F1.",L"Open the quick guide or press F1.",L"Abre la guía rápida o pulsa F1.");
  default:return TR(L"Passe o mouse nos controles para ver como usar cada um.  F1 abre a ajuda.",L"Point to a control to learn what it does.  F1 opens help.",L"Pasa el ratón por los controles para ver su función.  F1 abre la ayuda.");
  }}

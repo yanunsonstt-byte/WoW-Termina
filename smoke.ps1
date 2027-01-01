@@ -48,6 +48,14 @@ function Assert-TerminaWindow {
       [void][TerminaPreview]::SendMessage($hwnd,273,61,0)
       [void][TerminaPreview]::SendMessage($hwnd,273,66,0)
       Save-Preview $hwnd 'chat.png'
+      [void][TerminaPreview]::SendMessage($hwnd,273,78,0)
+      [void][TerminaPreview]::SendMessage($hwnd,273,81,0)
+      Save-Preview $hwnd 'beginner.png'
+      [void][TerminaPreview]::SendMessage($hwnd,273,87,0)
+      $draft=[TerminaPreview]::GetDlgItem($hwnd,23)
+      $copy=New-Object Text.StringBuilder 500
+      [void][TerminaPreview]::ReadText($draft,13,500,$copy)
+      if($copy.ToString() -notlike '*primeira masmorra*'){throw 'Missing dungeon draft'}
       $term.CloseMainWindow() | Out-Null
       if (!$term.WaitForExit(10000)){throw 'Application did not close'}
       return

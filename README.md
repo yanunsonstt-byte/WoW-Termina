@@ -1,6 +1,10 @@
-# WoW Termina · 1.1.2
+# WoW Termina · 1.1.3
 
-**Primeiros passos**  •  Pressione **F1** para ver as instruções. Passe o mouse em um botão ou use **Tab** para ler a dica. Escolha **Usar guia**, entre com ChatGPT e abra **Histórico** para criar seu perfil. Para conversar sem salvar o chat localmente, use **Temporário**.
+**Novo na 1.1.3**  •  O botão **Primeiros passos** abre oito dicas locais sem login. **Preparar pergunta** acrescenta um rascunho editável. Só **Enviar** inicia uma consulta. Os atalhos e fundamentos seguem o [guia da Blizzard](https://news.blizzard.com/en-us/article/24315280/new-players-starter-guide-welcome-to-world-of-warcraft-forever). Os exemplos de treino e orçamento são sugestões do Termina.
+
+As referências exibem a origem das citações devolvidas pelo modelo. O nome do site não valida cada afirmação. Confira edição, nível e data antes de gastar. Atualize o resumo quando mudar de personagem, equipamento, zona ou missão.
+
+**Como usar**  •  Pressione **F1** para ver as instruções. Passe o mouse em um botão ou use **Tab** para ler a dica. Escolha **Usar guia**, entre com ChatGPT e abra **Histórico** para criar seu perfil. Para conversar sem salvar o chat localmente, use **Temporário**.
 
 **Getting started**  •  Press **F1** for instructions. Hover or press **Tab** for hints. Select **Use guide**, sign in and open **History** to create a profile. Choose **Private** for no local chat history.
 
@@ -16,10 +20,10 @@ Guia independente de WoW Forever. Cole um print com Ctrl + V e pergunte “Chegu
 
 **Já publicado na v1.0** — Perguntas com texto ou imagem, busca, calculadora e instalador. **Em teste na v1.1** — Diário por conta e personagem, quatro guias, comparação de tempos e instalação do addon no cliente. Esta branch não publica releases.
 
-1. Feche o Termina e o jogo. Para a versão pública, baixe o arquivo com Setup em Releases. Para testar a v1.1, abra o último teste aprovado desta branch em Actions, baixe o artefato windows e extraia o arquivo WoW-Termina-Setup-1.1.2.exe. O instalador ainda não tem assinatura de editor.
+1. Feche o Termina e o jogo. Para a versão pública, baixe o arquivo com Setup em Releases. Para testar a v1.1, abra o último teste aprovado desta branch em Actions, baixe o artefato windows e extraia o arquivo WoW-Termina-Setup-1.1.3.exe. O instalador ainda não tem assinatura de editor.
 2. Confira a pasta identificada. Selecione **Procurar** para escolher a pasta que contém o executável do jogo. Clique em **Instalar Termina**. Se aparecer **Addon pendente**, feche o jogo e use **Revisar pasta**. Se preferir instalar só o assistente, desmarque o addon. O destino do aplicativo é %LOCALAPPDATA%\Programs\WoW Termina. Para instalar o addon manualmente, copie WoWTermina para Interface\AddOns.
 3. Escolha um retrato. Clique nas quatro opções abaixo para alternar estilo, profundidade, movimento e sugestões. Confirme e entre com ChatGPT pelo navegador. Confira o plano, as permissões e os limites em Limites. Não compartilhe códigos nem URLs de login.
-4. No jogo, fora de combate, use /termina e Ctrl+C. Cole em Personagem, confira nome e reino e salve em Histórico. Use um perfil distinto por personagem. O resumo do addon inclui nome, classe, nível, facção, reino, zona, saldo e profissões quando disponíveis. Edite antes de enviar.
+4. No jogo, fora de combate, use /termina e Ctrl+C. Cole em Personagem, confira nome e reino e salve em Histórico. Use um perfil distinto por personagem. O resumo do addon inclui nome, classe, nível, facção, reino, zona, saldo e profissões quando disponíveis. Conforme o cliente, também pode incluir raça, subzona, especialização, pontos livres, armas, alvo inimigo e missão selecionada. Revise antes de colar. Edite antes de enviar.
 5. Em Histórico, use Conversas para abrir o histórico. Digite texto no campo de busca para filtrar por título ou mensagem. Para mudar o título do chat aberto, digite o novo nome e use Renomear. Use Resumo para conferir o contexto salvo e Salvar para guardar suas notas. Nova conversa preserva o histórico.
 6. Win + Shift + S recorta a tela. Ctrl + V cola no campo de pergunta. Win + H ativa o ditado do Windows. Enter envia e Shift + Enter quebra a linha. Ctrl + Alt + T mostra ou oculta o assistente.
 
@@ -27,7 +31,7 @@ Guia independente de WoW Forever. Cole um print com Ctrl + V e pergunte “Chegu
 
 Os dados do diário ficam em %LOCALAPPDATA%\WoWTermina\Data, separados por conta. Os textos usam a proteção DPAPI do usuário Windows. Não salvamos as imagens no histórico. Exportar cria um TXT sem proteção. Backup e restauração são locais e dependem do mesmo usuário Windows. Apagar chat ou perfil remove também o backup interno da conta. A desinstalação preserva o diário. Conversas da v1.0 que já foram fechadas não podem ser recuperadas.
 
-Ao enviar, a OpenAI recebe o perfil informado, a pergunta, o anexo confirmado, até quatro trocas recentes e, com memória ativa, as notas e um trecho da última pergunta de outro chat do personagem. Pausar memória omite essas notas e esse trecho. Temporário inicia um chat sem persistência e sem memória entre conversas. A busca pode envolver outros serviços. A consulta de versões usa o GitHub, sem dados de jogo. Confira preços e fontes. Não há conexão direta com a Casa de Leilões.
+Ao enviar, a OpenAI recebe o perfil informado (o campo de nome padrão do addon é omitido, mas textos livres, imagens e notas podem incluir nomes), a pergunta, o anexo confirmado, até quatro trocas recentes e, com memória ativa, as notas e um trecho da última pergunta de outro chat do personagem. Pausar memória omite essas notas e esse trecho. Temporário inicia um chat sem persistência e sem memória entre conversas. A busca pode envolver outros serviços. A consulta de versões usa o GitHub, sem dados de jogo. Confira preços e fontes. Não há conexão direta com a Casa de Leilões.
 
 ### Guias / Guides / Guías
 

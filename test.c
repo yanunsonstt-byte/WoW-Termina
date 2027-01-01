@@ -41,5 +41,30 @@ int main(){
  add(hero.memo,L"private-note-test");add(previousGoal,L"other-topic-test");
  hero.guide=3;lang=2;payload();assert(locate(body,L"Vesper Graves")&&locate(body,L"private-note-test")&&locate(body,L"other-topic-test"));
  temporary=1;payload();assert(!locate(body,L"private-note-test")&&!locate(body,L"other-topic-test"));
- temporary=0;hero.noMemo=1;payload();assert(!locate(body,L"private-note-test")&&!locate(body,L"other-topic-test"));return 0;
+ temporary=0;hero.noMemo=1;payload();assert(!locate(body,L"private-note-test")&&!locate(body,L"other-topic-test")); assert(proposed(L"Estou matando um mob nível 48",L"Nível=29")==0);
+ assert(proposed(L"Estou no nível 75 de mineração",L"Nível=29")==0);
+ assert(proposed(L"Estou no nível 31",L"Nível=29")==31);
+ assert(proposed(L"I gained 4 levels",L"Level=29")==33);
+ assert(proposed(L"Soy nivel 35",L"Nivel=29")==35);
+ assert(sourceKind(L"https://news.blizzard.com/en-us/article/1")==1);
+ assert(sourceKind(L"https://news.blizzard.com.fake.test/")==5);
+ assert(sourceKind(L"https://foreverdb.net@other.test/")==0);
+ assert(sourceKind(L"https://forevermeta.gg/classes")==3);
+ assert(sourceKind(L"https://www.wowhead.com/classic/item=1")==5);
+ assert(sourceKind(L"https://www.wowhead.com/forever/item=1")==4);
+ assert(sourceKind(L"http://foreverdb.net/")==0);
+ json[0]=0;
+ add(json,L"data: {\"type\":\"response.output_text.annotation.added\",\"annotation\":{\"type\":\"url_citation\",\"url\":\"https://foreverdb.net/example\"}}\n");
+ add(json,L"data: {\"type\":\"response.completed\",\"response\":{\"output\":[{\"content\":[{\"type\":\"output_text\",\"text\":\"OK\",\"annotations\":[{\"type\":\"url_citation\",\"url\":\"https://foreverdb.net/example\"}]}]}]}}\n");
+ assert(events()&&linkCount==1);
+ W refs[200];sourceList(refs,200);assert(locate(refs,L"ForeverDB"));
+ linkCount=0;lang=0;sourceList(refs,200);assert(locate(refs,L"Sem fonte citada"));
+ count=0;profile[0]=0;add(profile,L"WoW Forever | Nome=HiddenActor | Nível=32 | Zona=Vale Gris | Mão principal=Espada");
+ for(int i=0;i<4;i++)for(lang=0;lang<3;lang++)for(int j=0;j<3;j++){
+ hero.guide=i;hero.depth=j;payload();
+ assert(locate(body,guides[i])&&locate(body,L"precisão vem antes")&&locate(body,L"não repita passos"));
+ assert(!locate(body,L"HiddenActor")&&locate(body,L"Espada")&&locate(body,L"Vale Gris"));
+ assert(locate(body,L"ForeverDB")&&locate(body,L"não crie urls"));
+ }
+return 0;
 }

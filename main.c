@@ -1,4 +1,4 @@
-// WoW Termina 1.1.2 - portable Windows x64
+// WoW Termina 1.1.3 - portable Windows x64
 #include <stddef.h>
 typedef wchar_t W;
 typedef unsigned int U;
@@ -25,6 +25,7 @@ static void escape(const W*s){
  body[i++]=c<32?' ':c;
  } body[i]=0;
 }
+static W* ws(W*);
 #include "mentor.h"
 #include "payload.h"
 static void remember(){
@@ -165,7 +166,7 @@ static int http(W*server,W*path,int post,int bearer){
  used=bytes<0?sizeof request:(U)bytes+1;if(used>requestEnd)requestEnd=used;
  }
  if(bytes<0)goto done;
- s=WinHttpOpen(L"WoWTermina/1.1.2",4,0,0,0);if(!s)s=WinHttpOpen(L"WoWTermina/1.1.2",0,0,0,0);if(!s)goto done;
+ s=WinHttpOpen(L"WoWTermina/1.1.3",4,0,0,0);if(!s)s=WinHttpOpen(L"WoWTermina/1.1.3",0,0,0,0);if(!s)goto done;
  WinHttpSetTimeouts(s,12000,15000,30000,100000);
  c=WinHttpConnect(s,server,443,0);if(!c)goto done;
  r=WinHttpOpenRequest(c,post?L"POST":L"GET",path,0,0,0,0x800000);if(!r)goto done;

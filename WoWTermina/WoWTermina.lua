@@ -19,15 +19,15 @@ local function collect()
     if m then add(T("Saldo","Money","Dinero"), string.format(T("%do %dp %dc","%dg %ds %dc","%do %dp %dc"), math.floor(m/10000), math.floor(m/100)%100, m%100)) end
     local found = false
     local function skill(name, rank, cap)
-        if name and rank and cap and cap > 0 then
+        if name and type(rank)=="number" and type(cap)=="number" and cap > 0 then
             add(name, rank .. "/" .. cap)
             found = true
         end
     end
     if GetProfessions and GetProfessionInfo then
         for _, id in pairs({GetProfessions()}) do
-            local name, _, rank, cap = GetProfessionInfo(id)
-            skill(name, rank, cap)
+            local ok,name, _, rank, cap = pcall(GetProfessionInfo,id)
+            if ok then skill(name, rank, cap) end
         end
     end
     if not found and GetNumSkillLines and GetSkillLineInfo then
@@ -39,6 +39,57 @@ local function collect()
         end
     end
     if not found then add(T("Profissões","Professions","Profesiones"),T("informar manualmente","enter manually","indicar manualmente")) end
+    -- Optional snapshot only. Missing client APIs must not discard the base profile.
+    local function optional(fn,...)
+        if type(fn) ~= "function" then return end
+        local ok,v = pcall(fn,...)
+        if ok then return v end
+    end
+    local function text(label,v)
+        if type(v)=="string" and #v<=180 and v~="" then
+            add(label,(v:gsub("[|\r\n]"," ")))
+        end
+    end
+    text(T("Raça","Race","Raza"),optional(UnitRace,"player"))
+    local sub=optional(GetSubZoneText)
+    if sub~=GetRealZoneText() then text(T("Subzona","Subzone","Subzona"),sub) end
+    local spec=optional(GetSpecialization)
+    if spec and type(GetSpecializationInfo)=="function" then
+        local ok,_,name=pcall(GetSpecializationInfo,spec)
+        if ok then text(T("Especialização","Spec","Especialización"),name) end
+    end
+    local free=optional(GetUnspentTalentPoints)
+    if type(free)=="number" and free>=0 then add(T("Pontos livres","Unspent points","Puntos libres"),free) end
+    for slot=16,17 do
+        local link=optional(GetInventoryItemLink,"player",slot)
+        if type(link)=="string" then
+            local item=link:match("%[([^%]]+)%]")
+            local id=link:match("item:(%d+)")
+            if item and id then text(slot==16 and T("Mão principal","Main hand","Mano principal") or T("Mão secundária","Off hand","Mano secundaria"),item.." (#"..id..")") end
+        end
+    end
+    -- Never capture another player's name. Include only a hostile NPC.
+    if optional(UnitExists,"target") and optional(UnitIsPlayer,"target")==false and optional(UnitCanAttack,"player","target") then
+        text(T("Inimigo","Enemy","Enemigo"),optional(UnitName,"target"))
+        local lv=optional(UnitLevel,"target")
+        if type(lv)=="number" and lv>0 then add(T("Nível do alvo","Enemy level","Nivel del objetivo"),lv) end
+    end
+    local q=C_QuestLog
+    local id=optional(q and q.GetSelectedQuest)
+    local title
+    if type(id)=="number" and id>0 then
+        title=optional(q.GetTitleForQuestID,id)
+    else
+        local index=optional(GetQuestLogSelection)
+        if type(index)=="number" and index>0 and type(GetQuestLogTitle)=="function" then
+            local ok,name,_,_,header=pcall(GetQuestLogTitle,index)
+            if ok and not header then title=name end
+        end
+    end
+    if type(title)=="string" then
+        text(T("Missão selecionada","Selected quest","Misión seleccionada"),title)
+        if type(id)=="number" and id>0 then add("Quest ID",id) end
+    end
     return table.concat(lines," | ")
 end
 local f

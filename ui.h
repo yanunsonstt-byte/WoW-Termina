@@ -20,7 +20,7 @@ extern U SetTextColor(H,U),SetBkColor(H,U);
 #define DIM RGB(192,185,205)
 #define MINT RGB(149,204,189)
 #define LINE RGB(73,69,79)
-static H ui[80],back,editBrush,chatBrush,serif,small,strong,logo,heroFont,richFont;
+static H ui[90],back,editBrush,chatBrush,serif,small,strong,logo,heroFont,richFont;
 static int cw,ch,topY,side,x0,x1,mid,span,pinned,hot,ready,rich,showSources;
 static W storedModel[180],fileName[1000],tmpTitle[180];
 static H make(W*type,W*text,int id,U style,H f){
@@ -111,7 +111,7 @@ static void drawButton(Draw*d){
  if(d->id==35){paintGuide(d);return;} if(d->id>=58&&d->id<=61){card(d);return;}
  W title[100];GetWindowTextW(d->handle,title,100);
  int id=d->id,w=d->rc.r,h=d->rc.b;
- int gold=id==66||id==1||id==4&&!connected,active=(id==38&&temporary)||(id==10&&withImage)||(id==19&&keep)||(id==3&&pinned);
+ int gold=id==87||id==66||id==1||id==4&&!connected,active=(id==79+lesson&&page==3)||(id==78&&page==3)||(id==38&&temporary)||(id==10&&withImage)||(id==19&&keep)||(id==3&&pinned);
  if(id==15){
   H dc=d->dc;
   trim(dc,0,0,w,h,d->state&16?INK:GOLD,d->state&1?EDIT:BG);
@@ -178,7 +178,7 @@ static void openLink(N b){
  if(!e||e->from!=chat||e->code!=0x70b||e->msg!=514||e->first<0||e->last<=e->first||e->last-e->first>=1700)return;
  static W u[1800];struct {int first,last; W*buf;}range={e->first,e->last,u};
  u[0]=0;SendMessageW(chat,1099,0,(N)&range);
- if(!prefix(u,L"https://"))return;
+ if(!sourceKind(u))return;
  if(MessageBoxW(window,u,TR(L"Abrir este endereço no navegador?",L"Open this URL in your browser?",L"¿Abrir esta dirección en el navegador?"),0x124)==6)ShellExecuteW(window,L"open",u,0,0,1);
 }
 static void modelHint(){
@@ -189,6 +189,7 @@ static void modelHint(){
 static void controls(int state){
  busy=state;
  for(int i=1;i<=21;i++)if(ui[i]&&i!=3&&i!=7)EnableWindow(ui[i],!state);
+ for(int i=78;i<=89;i++)EnableWindow(ui[i],!state);
  for(int i=35;i<=68;i++)EnableWindow(ui[i],!state);
  EnableWindow(ask,!state);EnableWindow(search,!state&&connected&&models);
  InvalidateRect(window,0,0);
@@ -247,8 +248,9 @@ static void complete(){
  SendMessageW(search,334,pick,0);tip(TR(L"Plano ChatGPT ativo. Confira o modelo antes de enviar.",L"ChatGPT plan active. Check your model before sending.",L"Plan ChatGPT activo. Revisa el modelo antes de enviar."));
  }else{
  addTime();recordEnd();showMood(reaction(question));remember();if(!streamed)put(answer,INK,0);put(L"\r\n\r\n",INK,0);
- if(linkCount){put(TR(L"FONTES CONSULTADAS\r\n",L"SOURCES\r\n",L"FUENTES CONSULTADAS\r\n"),GOLD,1);for(int i=0;i<linkCount;i++){put(urls[i],MINT,0);put(L"\r\n",INK,0);}put(L"\r\n",INK,0);}
- else put(TR(L"Não recebi citações verificáveis nesta resposta.\r\n\r\n",L"No verifiable citations returned.\r\n\r\n",L"No se recibieron citas verificables.\r\n\r\n"),GOLD,0);
+ static W sources[27232];sourceList(sources,cap(sources));
+ if(linkCount)put(TR(L"REFERÊNCIAS CITADAS\r\n",L"CITED REFERENCES\r\n",L"REFERENCIAS CITADAS\r\n"),GOLD,1);
+ put(sources,linkCount?MINT:GOLD,0);put(L"\r\n",INK,0);clear(sources,len(sources));
  SetWindowTextW(ask,L"");if(withImage)attachmentOff();tip(TR(L"Pesquisa online ativa   •   WIN + H - Ditado do Windows",L"Web search on   •   WIN + H - Windows voice typing",L"Búsqueda activa   •   WIN + H - Dictado de Windows"));}
  if(error)showMood(7);else if(loginMode&&connected&&!db)beginJournal();
  if(storeError)issue();
@@ -284,18 +286,29 @@ static void chooseLanguage(void){
 }
 static void command(int id){
  if(id==69){quickHelp();return;}
- if(id>=70)return;
+ if(id>=70&&id<=77)return;
  hintId=-1;explain(0);
  if(id==3){pinned=!pinned;SetWindowPos(window,(H)(N)(pinned?-1:-2),0,0,0,0,3);toggle(3,pinned,TR(L"✓  Fixado",L"✓  Pinned",L"✓  Fijado"),TR(L"Fixar no topo",L"Always on top",L"Siempre visible"));return;}
  if(id==7){ShellExecuteW(window,L"open",L"https://chatgpt.com/settings/usage",0,0,1);return;}
  if(busy)return;
- if(id>=35){extra(id);return;}
- if(page==1&&(id==2||id==35||id==36||id==54||id==43||id==49)){
+ if(page==1&&(id==78||id==2||id==35||id==36||id==54||id==43||id==49)){
  static W nameEdit[120],memoEdit[1200];
  GetWindowTextW(ui[41],nameEdit,120);GetWindowTextW(ui[45],memoEdit,1200);
  int changed=!eq(nameEdit,hero.name)||!eq(memoEdit,hero.memo);
  clear(nameEdit,cap(nameEdit));clear(memoEdit,cap(memoEdit));
  if(changed&&!confirm(TR(L"Descartar as mudanças de nome e notas que ainda não foram salvas?",L"Discard unsaved changes to the name and notes?",L"¿Descartar cambios de nombre y notas sin guardar?")))return;}
+ if(id==78){openPage(page==3?0:3);InvalidateRect(ui[78],0,0);return;}
+ if(id>=79&&id<=86&&page==3){lesson=id-79;guideText();explain(id);return;}
+ if(id==87&&page==3){
+ W draft[2]={0};GetWindowTextW(ask,draft,2);
+ int used=SendMessageW(ask,14,0,0);
+ if(used+len(exercise(lesson))+2>5000){tip(TR(L"Encurte o rascunho antes de incluir a pergunta.",L"Shorten the draft before adding the question.",L"Acorta el borrador antes de añadir la pregunta."));return;}
+ openPage(0);SendMessageW(ask,177,-1,-1);
+ if(*draft)SendMessageW(ask,194,1,(N)L"\r\n");
+ SendMessageW(ask,194,1,(N)exercise(lesson));SetFocus(ask);
+ tip(TR(L"Revise o rascunho e complete os detalhes antes de enviar.",L"Check your draft and fill in details before sending.",L"Revisa el borrador y completa los detalles antes de enviar."));return;}
+ if(id==89&&page==3){ShellExecuteW(window,L"open",TR(L"https://worldofwarcraft.blizzard.com/pt-br/news/24315280",L"https://news.blizzard.com/en-us/article/24315280/new-players-starter-guide-welcome-to-world-of-warcraft-forever",L"https://worldofwarcraft.blizzard.com/es-es/news/24315280"),0,0,1);return;}
+ if(id>=35){extra(id);return;}
  if(id==1)submit();
  if(id==2){openPage(0);thread=0;collectGoal();count=0;clear(history[0],8*8200);SetWindowTextW(ask,L"");attachmentOff();intro();tip(TR(L"Nova conversa. Perfil mantido.",L"New chat. Profile kept.",L"Nuevo chat. Perfil conservado."));}
  if(id==4){
@@ -381,7 +394,7 @@ void start(void){
  inst=GetModuleHandleW(0);back=CreateSolidBrush(PANEL);chatBrush=CreateSolidBrush(DARK);editBrush=CreateSolidBrush(EDIT);
  wc.style=3;wc.proc=proc;wc.cls=wc.win=0;wc.inst=inst;wc.icon=CreateIconFromResourceEx(iconData,iconEnd-iconData,1,0x30000,32,32,0);wc.cursor=LoadCursorW(0,(W*)32512);wc.brush=back;wc.menu=0;wc.name=L"WoWTermina04";
  if(!RegisterClassW(&wc))ExitProcess(1);
- window=CreateWindowExW(0,wc.name,L"WoW Termina    /    1.1.2 Beta",0x02cf0000,0x80000000,0,1040,700,0,0,inst,0);
+ window=CreateWindowExW(0,wc.name,L"WoW Termina    /    1.1.3 Beta",0x02cf0000,0x80000000,0,1040,700,0,0,inst,0);
  if(!window)ExitProcess(2);
  font=face(L"Calibri",18,400);strong=face(L"Calibri",16,700);small=face(L"Calibri",15,400);
  logo=face(L"Palatino Linotype",56,700);heroFont=face(L"Palatino Linotype",37,700);serif=face(L"Palatino Linotype",21,700);richFont=face(L"Calibri",18,400);
@@ -407,7 +420,7 @@ void start(void){
  while(GetMessageW(&m,0,0,0)>0){
  if(m.msg==256&&m.wp==112){quickHelp();continue;}
  if(m.msg==512||m.msg==513){int i=m.hwnd==window?0:GetDlgCtrlID(m.hwnd);
- if(i!=70)explain(i==77?20:i>0&&i<70&&ui[i]==m.hwnd?i:0);}
+ if(i!=70)explain(i==77?20:i>0&&i<90&&ui[i]==m.hwnd?i:0);}
 
  if(m.msg==256&&m.wp=='V'&&GetKeyState(17)<0&&!busy&&m.hwnd==ask&&pasteImage(0))continue;
  if(m.msg==256&&m.wp==13&&m.hwnd==ask&&GetKeyState(16)>=0){submit();continue;}

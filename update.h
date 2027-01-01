@@ -1,5 +1,5 @@
 // Separate public GitHub client: no OAuth data, profile or chat headers.
-#define CURRENT L"1.1.2"
+#define CURRENT L"1.1.3"
 #define PROJECT L"/yanunsonstt-byte/WoW-Termina"
 #define LIMIT_SETUP (16*1024*1024)
 typedef struct {N version;U size;W tag[32],path[240],hash[80],notes[720];} Release;

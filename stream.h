@@ -1,8 +1,41 @@
 static int linkCount;
 static W urls[16][1700];
+// An annotation proves the link was supplied, not that its claims are true.
+static int sourceKind(W*u){
+ if(!prefix(u,L"https://"))return 0;
+ W*h=u+8,*end=h;
+ while(*end&&*end!='/'&&*end!='?'&&*end!='#'){
+ W c=fold(*end++);if(!(c>='a'&&c<='z')&&!(c>='0'&&c<='9')&&c!='.'&&c!='-')return 0;}
+ if(h==end||end-h>=96)return 0;
+ for(W*q=end;*q;q++)if(*q<=32||*q=='\\'||*q=='"'||(*q>=0x202a&&*q<=0x202e))return 0;
+ W host[96];int k=0;for(;h<end;h++)host[k++]=fold(*h);host[k]=0;
+ if(eq(host,L"worldofwarcraft.blizzard.com")||eq(host,L"news.blizzard.com"))return 1;
+ if(eq(host,L"foreverdb.net")||eq(host,L"www.foreverdb.net"))return 2;
+ if(eq(host,L"forevermeta.gg")||eq(host,L"www.forevermeta.gg"))return 3;
+ if((eq(host,L"wowhead.com")||eq(host,L"www.wowhead.com"))&&(prefix(end,L"/forever/")||prefix(end,L"/pt/forever/")||prefix(end,L"/es/forever/")))return 4;
+ return 5;
+}
+static W*sourceName(int kind){
+ if(kind==1)return L"Blizzard";
+ if(kind==2)return L"ForeverDB";
+ if(kind==3)return L"ForeverMeta";
+ if(kind==4)return L"Wowhead · Forever";
+ return TR(L"Confira a edição",L"Check edition",L"Comprueba la edición");
+}
+static W*noSource(){
+ return TR(L"Sem fonte citada. Confira os requisitos no jogo antes de gastar ouro ou pontos.",L"No source cited. Check requirements in game before spending gold or points.",L"Sin fuente citada. Comprueba los requisitos antes de gastar oro o puntos.");
+}
+static void sourceList(W*dst,int size){
+ dst[0]=0;
+ if(!linkCount){append(dst,size,noSource());append(dst,size,L"\r\n");return;}
+ for(int i=0;i<linkCount;i++){
+ W*label=sourceName(sourceKind(urls[i]));
+ if(len(dst)+len(label)+len(urls[i])+8>=size)break;
+ append(dst,size,label);append(dst,size,L"  ·  ");append(dst,size,urls[i]);append(dst,size,L"\r\n");}
+}
 static void citation(W*p){
  if(linkCount>=16||!matches(p,L"type",L"url_citation"))return;
- W*u=read(p,"url",urls[linkCount]);if(!prefix(u,L"https://"))return;
+ W*u=read(p,"url",urls[linkCount]);if(!sourceKind(u))return;
  for(int i=0;i<linkCount;i++)if(eq(urls[i],u))return;
  for(int i=0;u[i];i++)if(u[i]<=32||u[i]=='"'||u[i]=='\\')return;
  linkCount++;
@@ -14,6 +47,7 @@ static int events(){
  if(prefix(p,L"data:")){
  W*v=ws(p+5);
  if(matches(v,L"type",L"response.output_text.delta"))add(answer,read(v,"delta",delta));
+ if(matches(v,L"type",L"response.output_text.annotation.added"))citation(get(v,L"annotation"));
  if(matches(v,L"type",L"response.completed")){
  int fallback=!*answer;
  for(W*q=first(get(get(v,L"response"),L"output"));*q=='{';q=next(q))

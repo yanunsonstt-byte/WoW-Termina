@@ -3,6 +3,7 @@ extern N SetTimer(H,N,U,H);
 extern int KillTimer(H,N),GetSaveFileNameW(Dialog*);
 extern void GetLocalTime(unsigned short*);
 static int page,activeRow,firstPick;
+#include "fieldguide.h"
 static W* mood(){
  switch(expression){
  case 1:return TR(L"Boas-vindas",L"Welcome",L"Bienvenida");
@@ -61,6 +62,8 @@ static void panelText(){
  LABEL(66,"Usar guia","Use guide","Usar guía");
  SetWindowTextW(ui[38],temporary?TR(L"Sair do temporário",L"Exit private",L"Salir de privado"):TR(L"Temporário",L"Private",L"Temporal"));
  SetWindowTextW(ui[39],hero.noMemo?TR(L"Ativar memória",L"Enable memory",L"Activar memoria"):TR(L"Pausar memória",L"Pause memory",L"Pausar memoria"));
+ LABEL(89,"Guia da Blizzard","Blizzard guide","Guía de Blizzard");
+ guideText();
  #undef LABEL
 }
 static Hero preview;
@@ -98,6 +101,9 @@ static void hintLayout(){
 static void panelLayout(){
  hintLayout();
  int l=mid+18,w=span-36,y=topY+98,q=w/4;
+ place(78,cw-540,14,152,34);
+ for(int i=0;i<8;i++)place(79+i,l+i%4*q,y+29+i/4*37,q-5,32);
+ place(88,l,y+108,w,119);place(87,l+q,y+235,2*q-6,28);place(89,l,y+235,q-5,28);
  place(35,l,topY+19,w-300,68);place(36,x1-311,topY+54,136,31);place(37,x1-163,topY+54,145,31);
  place(38,mid+271,ch-81,135,34);
  place(40,l,y,w/2,20);place(41,l,y+21,w/2-6,28);place(42,l+2*q,y+21,q-5,28);place(43,l+3*q,y+21,q,28);
@@ -109,13 +115,14 @@ static void panelLayout(){
  place(57,l,y,w,26);for(int j=0;j<4;j++){place(58+j,l+j*q,y+32,q-5,118);place(73+j,l+j*q,y+179,q-5,20);place(62+j,l+j*q,y+200,q-5,30);}
  place(67,l,y+153,w,24);place(66,l+2*q,y+235,q-5,28);
 }
-static void pageFocus(){SetFocus(page==1?ui[41]:page==2?ui[58+selected]:ask);}
+static void pageFocus(){SetFocus(page==1?ui[41]:page==2?ui[58+selected]:page==3?ui[79+lesson]:ask);}
 static void openPage(int p){
- page=p;
+ page=p;InvalidateRect(ui[78],0,0);
  if(p==1){SetWindowTextW(ui[41],hero.name);SetWindowTextW(ui[45],hero.memo);SetWindowTextW(ui[48],L"");}
  if(p==2){selected=hero.guide;preview.style=hero.style;preview.depth=hero.depth;preview.motion=hero.motion;preview.quiet=hero.quiet;}
  panelText();updateName();if(p==2)previewLabels();
- for(int i=39;i<=68;i++)ShowWindow(ui[i],(p==1&&(i<=56||i==68))||(p==2&&(i==54||(i>=57&&i<=67)))?5:0);
+ for(int i=39;i<=68;i++)ShowWindow(ui[i],(p==3&&(i==54||i==57))||(p==1&&(i<=56||i==68))||(p==2&&(i==54||(i>=57&&i<=67)))?5:0);
+ for(int i=79;i<=89;i++)ShowWindow(ui[i],p==3?5:0);
  ShowWindow(chat,p?0:5);
  for(int i=71;i<=76;i++)ShowWindow(ui[i],i<=72?(p?5:0):(p==2?5:0));
  int composer[]={1,10,11,23,38};
@@ -124,7 +131,7 @@ static void openPage(int p){
  hintId=-1;explain(0);pageFocus();
 }
 static void makePanels(){
- button(69,L"");
+ button(69,L"");for(int i=78;i<=89;i++){if(i==88)make(L"STATIC",L"",88,0,font);else button(i,L"");}
  for(int i=70;i<=76;i++)make(L"STATIC",L"",i,i>=73?1:0,i==71?serif:i==72?font:small);
  for(int i=35;i<=68;i++){
  if(i==41||i==45||i==48)field(i,i==41?119:i==45?1199:95,i==45);

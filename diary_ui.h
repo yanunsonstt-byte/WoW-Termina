@@ -104,7 +104,7 @@ static void recordStart(){
 static void recordEnd(){
  if(activeRow){
  COPY(turn.a,answer);turn.face=reaction(question);
- for(int i=0;i<linkCount;i++){add(turn.refs,urls[i]);add(turn.refs,L"\r\n");}
+ sourceList(turn.refs,cap(turn.refs));
  if(!writeTurn(activeRow))issue();activeRow=0;}
 }
 static int matchChat(int id,W*filter){
