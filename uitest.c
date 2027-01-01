@@ -46,6 +46,8 @@ int main(){
  W imported[120];identity(L"Nome=Teste | Nível=32 | Reino=Lua | Saldo=0",imported);assert(eq(imported,L"Teste - Lua"));
  U ms[]={471,5000,320};assert(median(ms)==471);
  pick=0;chooseLanguage();assert(lang==0);
+ search=ui[20];modelHint();assert(visible[77]&&!visible[20]);
+ connected=models=1;modelHint();assert(!visible[77]&&visible[20]);connected=models=0;
  for(lang=0;lang<3;lang++){
  for(int i=1;i<=69;i++){
  if(i==9||(i>=16&&i<=18)||i==22||(i>=24&&i<=29)||i==34||i==40||i==44||i==47||i==57||i==67)continue;

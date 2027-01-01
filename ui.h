@@ -55,7 +55,7 @@ static void layout(){
  int l=x0+14,w=side-28,t=topY+12;
  place(4,l,t+34,w-76,32);place(7,l+w-70,t+34,70,32);
  place(8,l,t+73,100,27);place(19,l+106,t+73,w-106,27);
- place(20,l,t+108,w,260);
+ place(20,l,t+108,w,260);place(77,l,t+108,w,29);
  place(21,l+1,t+176,w-2,57);
  place(6,l,t+243,w/2-3,30);place(12,l+w/2+3,t+243,w/2-3,30);
  place(13,l,t+279,w/2-3,30);place(14,l+w/2+3,t+279,w/2-3,30);
@@ -93,7 +93,7 @@ static void paint(){
  trim(dc,mid,t,span,ch-t-10,LINE,DARK);
  text(dc,l,t+2,w-94,30,serif,connected?TR(L"Plano ChatGPT",L"ChatGPT plan",L"Plan ChatGPT"):TR(L"Minha conta",L"My account",L"Mi cuenta"),GOLD,0);
  text(dc,l,t+2,w-2,30,small,busy&&loginMode?TR(L"Aguarde…",L"Please wait…",L"Espera…"):connected?TR(L"Conectado",L"Connected",L"Conectado"):TR(L"Sem sessão",L"Signed out",L"Sin sesión"),connected?MINT:DIM,2);
- text(dc,l,t+141,w,34,serif,TR(L"Personagem",L"Character",L"Personaje"),GOLD,0);
+ text(dc,l,t+141,w-103,34,serif,who&&!temporary?hero.name:TR(L"Personagem",L"Character",L"Personaje"),GOLD,0);
  text(dc,l,t+142,w-2,32,small,TR(L"Cole /termina",L"Paste /termina",L"Pega /termina"),MINT,2);
  trim(dc,l,t+175,w,59,LINE,EDIT);
  int cy=ch-198;
@@ -181,6 +181,11 @@ static void openLink(N b){
  if(!prefix(u,L"https://"))return;
  if(MessageBoxW(window,u,TR(L"Abrir este endereço no navegador?",L"Open this URL in your browser?",L"¿Abrir esta dirección en el navegador?"),0x124)==6)ShellExecuteW(window,L"open",u,0,0,1);
 }
+static void modelHint(){
+ int available=connected&&models;
+ SetWindowTextW(ui[77],connected?TR(L"Modelo de IA · atualize a lista",L"AI model · reload the list",L"Modelo de IA · actualiza la lista"):TR(L"Entre para escolher a IA",L"Sign in to choose an AI model",L"Entra para elegir la IA"));
+ ShowWindow(search,available?5:0);ShowWindow(ui[77],available?0:5);
+}
 static void controls(int state){
  busy=state;
  for(int i=1;i<=21;i++)if(ui[i]&&i!=3&&i!=7)EnableWindow(ui[i],!state);
@@ -223,7 +228,7 @@ static void endSession(){
  clear(history[0],8*8200);count=0;SetWindowTextW(prof,L"");SetWindowTextW(ask,L"");attachmentOff();intro();
 }
 static void complete(){
- controls(0);
+ controls(0);modelHint();
  SetWindowTextW(pass,connected?TR(L"Sair",L"Sign out",L"Salir"):TR(L"Entrar com ChatGPT",L"Continue with ChatGPT",L"Entrar con ChatGPT"));
  SetWindowTextW(ui[8],connected?TR(L"Atualizar lista",L"Reload list",L"Actualizar lista"):TR(L"Outra conta",L"Switch user",L"Otra cuenta"));
  SetWindowTextW(submitButton,connected&&!models?TR(L"Recarregar",L"Reload",L"Recargar"):TR(L"Enviar",L"Send",L"Enviar"));
@@ -285,6 +290,12 @@ static void command(int id){
  if(id==7){ShellExecuteW(window,L"open",L"https://chatgpt.com/settings/usage",0,0,1);return;}
  if(busy)return;
  if(id>=35){extra(id);return;}
+ if(page==1&&(id==2||id==35||id==36||id==54||id==43||id==49)){
+ static W nameEdit[120],memoEdit[1200];
+ GetWindowTextW(ui[41],nameEdit,120);GetWindowTextW(ui[45],memoEdit,1200);
+ int changed=!eq(nameEdit,hero.name)||!eq(memoEdit,hero.memo);
+ clear(nameEdit,cap(nameEdit));clear(memoEdit,cap(memoEdit));
+ if(changed&&!confirm(TR(L"Descartar as mudanças de nome e notas que ainda não foram salvas?",L"Discard unsaved changes to the name and notes?",L"¿Descartar cambios de nombre y notas sin guardar?")))return;}
  if(id==1)submit();
  if(id==2){openPage(0);thread=0;collectGoal();count=0;clear(history[0],8*8200);SetWindowTextW(ask,L"");attachmentOff();intro();tip(TR(L"Nova conversa. Perfil mantido.",L"New chat. Profile kept.",L"Nuevo chat. Perfil conservado."));}
  if(id==4){
@@ -295,7 +306,7 @@ static void command(int id){
  if(id==8&&!connected&&MessageBoxW(window,TR(L"Esquecer o vínculo local para outra conta?",L"Forget the local link to switch accounts?",L"¿Olvidar el vínculo local para cambiar de cuenta?"),L"WoW Termina",0x124)==6){discard();save(L"Client",L"");save(L"Subject",L"");endSession();tip(TR(L"Pronto para outro login.",L"Ready to sign in again.",L"Listo para iniciar sesión."));}
  if(id==10)attach();
  if(id==11)pasteImage(1);
- if(id==15){chooseLanguage();panelText();updateName();if(page==2)previewLabels();hintId=-1;explain(0);}
+ if(id==15){chooseLanguage();modelHint();panelText();updateName();if(page==2)previewLabels();hintId=-1;explain(0);}
 
 
  if(id==19){
@@ -337,7 +348,7 @@ static N proc(H w,U msg,N a,N b){
  if(msg==43&&b){drawButton((Draw*)b);return 1;}
  if(msg==0x138||msg==0x133||msg==0x135){
  H h=(H)b;U c=h==chat?DARK:h==result?PANEL:h==status||h==ui[70]&&!page?DARK:EDIT;
- SetBkColor((H)a,c);SetTextColor((H)a,h==ui[71]?GOLD:h==ui[70]||h==result?MINT:h==status?DIM:INK);return (N)(c==DARK?chatBrush:c==PANEL?back:editBrush);}
+ SetBkColor((H)a,c);SetTextColor((H)a,h==ui[71]?GOLD:h==ui[70]||h==ui[77]||h==result?MINT:h==status?DIM:INK);return (N)(c==DARK?chatBrush:c==PANEL?back:editBrush);}
  if(msg==78){openLink(b);return 0;}
  if(msg==0x312&&a==74){
 
@@ -375,7 +386,7 @@ void start(void){
  font=face(L"Calibri",18,400);strong=face(L"Calibri",16,700);small=face(L"Calibri",15,400);
  logo=face(L"Palatino Linotype",56,700);heroFont=face(L"Palatino Linotype",37,700);serif=face(L"Palatino Linotype",21,700);richFont=face(L"Calibri",18,400);
  pass=button(4,TR(L"Entrar com ChatGPT",L"Continue with ChatGPT",L"Entrar con ChatGPT"));button(7,TR(L"Limites",L"Usage",L"Límites"));button(8,TR(L"Outra conta",L"Switch user",L"Otra cuenta"));button(19,TR(L"Lembrar login",L"Remember me",L"Recordarme"));
- search=make(L"COMBOBOX",L"",20,0x210003,font);EnableWindow(search,0);
+ search=make(L"COMBOBOX",L"",20,0x210003,font);EnableWindow(search,0);make(L"STATIC",L"",77,0x201,small);modelHint();
  prof=field(21,3000,1);
  button(6,TR(L"Farm de ouro",L"Gold farming",L"Farmear oro"));button(12,TR(L"Missões",L"Quests",L"Misiones"));button(13,TR(L"Talentos",L"Talents",L"Talentos"));button(14,TR(L"Equipamentos",L"Gear",L"Equipo"));
  for(int i=0;i<4;i++)fields[i]=field(i+30,10,0);
@@ -396,7 +407,7 @@ void start(void){
  while(GetMessageW(&m,0,0,0)>0){
  if(m.msg==256&&m.wp==112){quickHelp();continue;}
  if(m.msg==512||m.msg==513){int i=m.hwnd==window?0:GetDlgCtrlID(m.hwnd);
- if(i!=70)explain(i>0&&i<70&&ui[i]==m.hwnd?i:0);}
+ if(i!=70)explain(i==77?20:i>0&&i<70&&ui[i]==m.hwnd?i:0);}
 
  if(m.msg==256&&m.wp=='V'&&GetKeyState(17)<0&&!busy&&m.hwnd==ask&&pasteImage(0))continue;
  if(m.msg==256&&m.wp==13&&m.hwnd==ask&&GetKeyState(16)>=0){submit();continue;}

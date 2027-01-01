@@ -42,7 +42,7 @@ static void collectGoal(){
 static void updateName(){
  static W buf[150];buf[0]=0;
  add(buf,TR(L"Histórico",L"History",L"Historial"));
- SetWindowTextW(ui[36],buf);InvalidateRect(ui[35],0,1);
+ SetWindowTextW(ui[36],buf);InvalidateRect(ui[35],0,1);if(ready)InvalidateRect(window,0,0);
 }
 static void stamp(W*d){
  unsigned short t[8];GetLocalTime(t);
