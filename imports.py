@@ -12,6 +12,7 @@ dlls['gdi32']+=' SelectObject SetBkMode SetStretchBltMode StretchDIBits DeleteOb
 dlls["ole32"]="CreateStreamOnHGlobal GetHGlobalFromStream"
 dlls["gdiplus"]="GdiplusStartup GdiplusShutdown GdipCreateBitmapFromGdiDib GdipSaveImageToStream GdipDisposeImage"
 dlls["kernel32"]+=" GlobalLock GlobalUnlock GlobalSize"
+dlls["kernel32"]+=" GetTempPathW WriteFile CreateDirectoryW DeleteFileW RemoveDirectoryW FlushFileBuffers"
 dlls["user32"]+=" RegisterClipboardFormatW GetClipboardData IsClipboardFormatAvailable OpenClipboard CloseClipboard"
 dlls["user32"]+=" CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu"
 with open('imports.s','w') as f:

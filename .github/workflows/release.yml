@@ -22,18 +22,35 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src debian:13-slim bash -euc '
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
-            apt-get install -y --no-install-recommends gcc libc6-dev binutils libllvm19 python3 lua5.4
+            apt-get install -y --no-install-recommends gcc libc6-dev binutils libllvm19 python3 lua5.4 nsis python3-pil
             bash test.sh
             bash build.sh
             python3 release.py
+            test -s "dist/WoW-Termina-Setup-$(cat VERSION).exe"
           '
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: dist/
           if-no-files-found: error
-  publish:
+  smoke:
     needs: build
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: dist
+      - name: Test install, shortcuts, backup, restart and uninstall
+        working-directory: dist
+        shell: pwsh
+        run: ../smoke.ps1
+  publish:
+    needs: smoke
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
@@ -53,6 +70,6 @@ jobs:
           [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           sha256sum -c SHA256SUMS.txt
           gh release create "v$v" --target "$GITHUB_SHA" --prerelease \
-            --title "WoW Termina $v — Alpha" --notes-file NOTES.md \
-            "WoW-Termina-$v.exe" "WoW-Termina-$v.zip" SHA256SUMS.txt
+            --title "WoW Termina $v — Beta" --notes-file NOTES.md \
+            "WoW-Termina-Setup-$v.exe" "WoW-Termina-$v.exe" "WoW-Termina-$v.zip" SHA256SUMS.txt
           gh release view "v$v" --json url,assets

@@ -9,3 +9,5 @@ s-test
 *.log
 __pycache__/
 dist/
+ui-test
+app.ico

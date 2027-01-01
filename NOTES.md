@@ -1,16 +1,14 @@
-## Windows 10/11 x64 · Alpha
+WoW Termina Beta · Windows x64
 
-**PT-BR** — Baixe o ZIP WoW-Termina para obter o aplicativo, o addon e o guia. O EXE avulso contém só o aplicativo. Feche a versão anterior. O atalho Ctrl + Alt + T mostra ou oculta a janela.
+PT — Instalador por usuário, atalhos na Área de Trabalho e no menu Iniciar, nova tipografia e seletor de idioma. Ao abrir, o Termina procura versões novas e pede confirmação antes de instalar.
+EN — Per-user setup, desktop and Start shortcuts, refreshed typography and a language menu. Startup checks for updates. Confirm before installation.
+ES — Instalador por usuario, accesos directos, nueva tipografía y menú de idioma. Al iniciar se buscan actualizaciones. Tú decides cuándo instalar.
 
-**English** — Download the WoW-Termina ZIP for the app, addon and guide. The standalone EXE contains only the app. Select English next to Send.
+**[Instalador / Setup](https://github.com/yanunsonstt-byte/WoW-Termina/releases/download/v1.0.0/WoW-Termina-Setup-1.0.0.exe)**
 
-**Español** — Descarga el ZIP WoW-Termina para obtener la aplicación, el addon y la guía. El EXE solo contiene la aplicación. Elige Español junto a Enviar.
+- Setup — Instala o programa e inclui uma cópia do addon opcional. Feche a versão antiga antes de instalar.
+- ZIP — Aplicativo portátil, guia e addon. Copie a pasta WoWTermina para Interface/AddOns do cliente.
+- EXE sem Setup — Apenas o assistente portátil.
+- SHA256SUMS.txt — Verificação de integridade.
 
-### 0.4.1
-
-- PT-BR, English, Español
-- Win + Shift + S → Ctrl + V para anexar capturas. Win + H para ditado do Windows.
-- Busca solicitada em todas as perguntas. A disponibilidade depende do modelo. Sem acesso direto à Casa de Leilões.
-- O resumo de /termina agora inclui o reino quando disponível.
-
-Build experimental sem assinatura digital. Confira o SHA256SUMS.txt. Nunca compartilhe códigos de acesso ou URLs de retorno de login.
+Beta sem assinatura Authenticode. A atualização usa o tamanho e o SHA-256 publicados pelo GitHub. Não cole códigos ou links de login no chat.

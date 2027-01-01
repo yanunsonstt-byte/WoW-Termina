@@ -1,4 +1,4 @@
-// WoW Termina 0.4.1 - portable Windows x64
+// WoW Termina 1.0.0 - portable Windows x64
 #include <stddef.h>
 typedef wchar_t W;
 typedef unsigned int U;
@@ -60,7 +60,7 @@ static int number(W*s){
 static void money(W*b,N n){
  W tmp[40];int i=39;tmp[i]=0;
  int neg=n<0;if(neg)n=-n;
- do{tmp[--i]='0'+n%10;n/=10;if(i==37)tmp[--i]=',';}while(n||i>=36);
+ do{tmp[--i]='0'+n%10;n/=10;if(i==37)tmp[--i]=lang==1?'.':',';}while(n||i>=36);
  if(neg)tmp[--i]='-';
  append(b,160,tmp+i);
 }
@@ -151,7 +151,7 @@ static int http(W*server,W*path,int post,int bearer){
  if(bearer&&post){cursor=0;streamed=0;}
  int bytes=post?WideCharToMultiByte(65001,0,body,-1,request,sizeof request,0,0)-1:0;
  if(bytes<0)goto done;
- s=WinHttpOpen(L"WoWTermina/0.4.1",4,0,0,0);if(!s)s=WinHttpOpen(L"WoWTermina/0.4.1",0,0,0,0);if(!s)goto done;
+ s=WinHttpOpen(L"WoWTermina/1.0.0",4,0,0,0);if(!s)s=WinHttpOpen(L"WoWTermina/1.0.0",0,0,0,0);if(!s)goto done;
  WinHttpSetTimeouts(s,12000,15000,30000,100000);
  c=WinHttpConnect(s,server,443,0);if(!c)goto done;
  r=WinHttpOpenRequest(c,post?L"POST":L"GET",path,0,0,0,0x800000);if(!r)goto done;
@@ -327,7 +327,9 @@ static U worker(H arg){
  for(U i=0;i<sizeof raw;i++)((volatile char*)raw)[i]=0;
  PostMessageW(window,0x8001,0,0);return 0;
 }
+static int calculated;
 static void calc(){
+ calculated=1;
  int a[4];W tmp[32],out[160];out[0]=0;
  for(int i=0;i<4;i++){GetWindowTextW(fields[i],tmp,32);a[i]=number(tmp);}
  if(a[0]<0||a[1]<0||a[2]<0||a[2]>10000||a[3]<=0){SetWindowTextW(result,TR(L"Confira valores, taxa e duração.",L"Check values, fee and duration.",L"Revisa valores, comisión y duración."));return;}

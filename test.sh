@@ -15,3 +15,6 @@ gcc -O2 -fshort-wchar sessiontest.c -o s-test
 ./s-test
 echo "Simulated session/refresh/logout OK"
 if command -v lua5.4 >/dev/null; then lua5.4 teste.lua; else texlua teste.lua; fi
+gcc -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections -fshort-wchar uitest.c -o ui-test
+./ui-test
+echo "Layout and language switching (mock Win32) OK"

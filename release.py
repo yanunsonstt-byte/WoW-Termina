@@ -4,7 +4,7 @@ import hashlib, re, shutil, zipfile
 version = Path("VERSION").read_text().strip()
 if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
     raise ValueError("VERSION")
-for file, marker in [("WoWTermina/WoWTermina.toc","## Version: "),("ui.h","WoW Termina    /    "),("main.c","WoWTermina/")]:
+for file, marker in [("WoWTermina/WoWTermina.toc","## Version: "),("ui.h","WoW Termina    /    "),("main.c","WoWTermina/"),("update.h",'#define CURRENT L"')]:
     if marker + version not in Path(file).read_text():
         raise ValueError(file)
 out = Path("dist")
@@ -25,3 +25,14 @@ with zipfile.ZipFile(bundle) as z:
 for name in ("NOTES.md","VERSION"):
     shutil.copyfile(name,out/name)
 (out/"SHA256SUMS.txt").write_text("".join(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in [app,bundle]))
+
+import subprocess
+if shutil.which('makensis'):
+    from PIL import Image
+    Image.open('icon.png').convert('RGBA').save('app.ico',format='ICO',bitmap_format='bmp',sizes=[(16,16),(32,32),(48,48)])
+    subprocess.run(['makensis','-DVER='+version,'setup.nsi'],check=True)
+    setup = out / f'WoW-Termina-Setup-{version}.exe'
+    if not 1024 < setup.stat().st_size <= 16*1024*1024:
+        raise ValueError('Unexpected setup size')
+    with (out/'SHA256SUMS.txt').open('a') as hashes:
+        hashes.write(f"{hashlib.sha256(setup.read_bytes()).hexdigest()}  {setup.name}\n")

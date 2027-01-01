@@ -1,9 +1,18 @@
 #define SIM
 #include "main.c"
 #include "clipboard.h"
+#include "update.h"
 #include <assert.h>
 #include <stdio.h>
 int main(){
+ assert(versionCode(L"1.10.0")>versionCode(L"1.9.99"));
+ assert(versionCode(L"1.0.0/../")<0&&versionCode(L"01.0.0")<0);
+ #define EXAMPLE L"{\"draft\":false,\"tag_name\":\"v90000.1.0\",\"body\":\"Changes\",\"assets\":[{\"name\":\"WoW-Termina-Setup-90000.1.0.exe\",\"state\":\"uploaded\",\"size\":2500000,\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000000\"}]}"
+ assert(selectRelease(L"[{\"draft\":true,\"tag_name\":\"v9.9.9\"}," EXAMPLE L"]"));
+ assert(eq(offer.path,L"/yanunsonstt-byte/WoW-Termina/releases/download/v90000.1.0/WoW-Termina-Setup-90000.1.0.exe"));
+ unsigned char bytes[32]={0};assert(hashOK(bytes,offer.hash));bytes[0]=1;assert(!hashOK(bytes,offer.hash));
+ assert(!selectRelease(L"[{\"draft\":false,\"tag_name\":\"v0.0.1\"}]")&&!selectRelease(L"[]"));
+ assert(!selectRelease(L"[{\"draft\":false,\"tag_name\":\"v9.9.9\",\"assets\":[]}]"));
  unsigned char png[24]={137,80,78,71,13,10,26,10,0,0,0,0,73,69,78,68};assert(pngLength(png,24)==20&&!pngLength(png,19));png[8]=255;assert(!pngLength(png,24));
  assert(keepSession(1,429)&&keepSession(1,503)&&keepSession(1,0));
  assert(!keepSession(1,401)&&!keepSession(0,200));
