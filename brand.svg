@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="192" viewBox="0 0 520 96">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#171332"/><stop offset=".52" stop-color="#563c77"/><stop offset="1" stop-color="#f5856e"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff7d7"/><stop offset="1" stop-color="#ffc270"/></linearGradient>
+<path id="star" d="M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1Z" fill="#ffdc93"/>
+<g id="house"><path d="M0 32V9L8 0 16 9V32Z" fill="#241939"/><path d="M-2 10 8-3 18 10 8 4Z" fill="#101729"/><path d="M4 13h2v5H4zm6 0h2v5h-2Z" fill="#ffc672"/></g>
+<g id="mark"><circle r="44" fill="#18172e" stroke="#d99d55" stroke-width="2"/><circle r="39" fill="url(#sky)" stroke="#6cc9bd"/><circle cx="5" cy="-7" r="26" fill="#ffdc97"/><path d="M-34 15-26 0-17 12-11 0H11L17 11 25-2 35 16Q0 61-34 15" fill="#182239"/><path d="M-13 31-11-10H11L13 31Q0 38-13 31" fill="#894663" stroke="#21172e" stroke-width="2"/><path d="M-19-9Q-7-15 0-37Q6-16 19-9L14-6H-14Z" fill="#19636c" stroke="#151a30" stroke-width="2"/><path d="M0-31-5-12 13-10Z" fill="#55c1ac"/><path d="M-16-8H16M0-38V-43M-11 17H11" stroke="#f2bd65" stroke-width="2"/><circle cy="3" r="13" fill="#17152c" stroke="#ffcb73" stroke-width="2"/><path d="M-10 3H-8M8 3H10M0-7V-5M0 11V13M0-3V3L6 6" fill="none" stroke="#ffedb9" stroke-width="2"/><path d="M-4 33V23Q0 16 4 23V33" fill="#ffc075"/><use href="#star" x="-28" y="-12"/><use href="#star" x="26" y="-22"/></g>
+</defs>
+<rect width="520" height="96" fill="url(#sky)"/>
+<path d="M0 70 28 55 71 77 119 57 163 83 229 57 277 82 341 61 373 71 447 47 520 64V96H0" fill="#493257"/>
+<path d="M0 80 66 68 88 72 134 82 167 71 235 78 264 72 310 77 410 64 520 80V96H0" fill="#292039"/>
+<use href="#house" x="0" y="58"/><use href="#house" x="16" y="69"/><use href="#house" x="94" y="68"/><use href="#house" x="367" y="71"/><use href="#house" x="381" y="61"/><use href="#house" x="398" y="72"/><use href="#house" x="491" y="65"/><use href="#house" x="505" y="48"/>
+<path d="M0 8Q46 60 124 16M362 8Q437 56 520 8" fill="none" stroke="#15152d" stroke-width="1.5"/>
+<path d="M10 17 19 24 10 32ZM26 27 39 30 30 41ZM80 32 90 29 88 42ZM380 18 391 22 381 31ZM487 24 498 19 495 34Z" fill="#ef8964"/>
+<path d="M48 32 61 34 54 46ZM97 27 109 22 108 35ZM397 24 407 27 400 39ZM506 16 515 11 515 25Z" fill="#54ccb4"/>
+<use href="#star" x="58" y="14"/><use href="#star" x="134" y="31"/><use href="#star" x="342" y="15"/><use href="#star" x="32" y="52"/><use href="#star" x="485" y="12"/>
+<use href="#mark" x="448" y="48"/>
+<text x="236" y="55" text-anchor="middle" font-family="DejaVu Serif" font-weight="bold" font-size="36" fill="url(#gold)" stroke="#241735" stroke-width="3" style="paint-order:stroke fill">WoW Termina</text>
+<text x="236" y="74" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="9" letter-spacing="3" fill="#ffe4bc">GUIA DE AZEROTH</text>
+<path stroke="#dea463" d="M0 95H520"/>
+</svg>

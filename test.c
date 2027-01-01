@@ -1,0 +1,32 @@
+#define SIM
+#include "main.c"
+#include "clipboard.h"
+#include <assert.h>
+#include <stdio.h>
+int main(){
+ unsigned char png[24]={137,80,78,71,13,10,26,10,0,0,0,0,73,69,78,68};assert(pngLength(png,24)==20&&!pngLength(png,19));png[8]=255;assert(!pngLength(png,24));
+ assert(keepSession(1,429)&&keepSession(1,503)&&keepSession(1,0));
+ assert(!keepSession(1,401)&&!keepSession(0,200));
+ add(json,L"{\"models\":[]}");assert(catalog()==0);json[0]=0;
+ 
+ add(json,L"{\"a\":[1,{},[3,4]],\"models\":[{\"slug\":\"unavailable\",\"visibility\":\"hide\"},{\"slug\":\"model-test\",\"visibility\":\"list\",\"display_name\":\"Test\"}]}");
+ assert(catalog()==1&&eq(names[0],L"Test"));
+ json[0]=0;add(json,L"event: response.output_text.delta\r\ndata: {\"type\":\"response.output_text.delta\",\"delta\":\"Ol\\u00e1\"}\r\n\r\n");
+ assert(!events());assert(eq(answer,L"Olá"));json[0]=0;add(json,L"data: {\"type\":\"response.output_text.delta\",\"delta\":\"Olá\"}\n");add(json,L"data: {\"type\":\"response.completed\"}\n");assert(events()&&eq(answer,L"Olá"));
+ assert(hasScope(L"openid chatgpt.tokens.use.direct profile",L"chatgpt.tokens.use.direct"));
+ assert(!hasScope(L"openid chatgpt.tokens.use.direct1",L"chatgpt.tokens.use.direct"));
+ assert(!matches(L"{\"x\":{\"iss\":\"a\"},\"iss\":\"b\"}",L"iss",L"a"));
+ W field[64];assert(param("state=abc&code=x%2By%3D HTTP/1.1","code",field,64)&&eq(field,L"x+y="));
+ assert(!param("code=bad%00 HTTP/1.1","code",field,64));
+ assert(!param("other=abc HTTP/1.1","state",field,64));
+ add(profile,L"Couraria 125");add(question,L"Farm de \"gold\"?");
+ for(int i=0;i<6;i++) remember();
+ assert(count==8);payload();for(int i=0;body[i];i++)putchar(body[i]<128?body[i]:'?');
+ putchar(10);
+ U hdr[10]={40,2,2,0x200001};assert(bitmapSize(hdr,56)&&!bitmapSize(hdr,55));hdr[4]=1;assert(!bitmapSize(hdr,56));lang=1;withImage=1;add(img64,L"YWJj");payload();
+ for(int i=0;body[i];i++)putchar(body[i]<128?body[i]:'?');
+ json[0]=0;
+ add(json,L"data: {\"type\":\"response.completed\",\"response\":{\"output\":[{\"content\":[{\"type\":\"output_text\",\"text\":\"OK\",\"annotations\":[{\"type\":\"url_citation\",\"url\":\"https://foreverdb.net/example\"}]}]}]}}\n");
+ assert(events()&&eq(answer,L"OK")&&linkCount==1);
+ assert(number(L"10,5")==1050);return 0;
+}

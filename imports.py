@@ -1,0 +1,71 @@
+dlls={'shell32':'ShellExecuteW','kernel32':'LoadLibraryExW ExitProcess GetModuleHandleW MultiByteToWideChar WideCharToMultiByte CreateThread CloseHandle','user32':'RegisterClassW CreateWindowExW ShowWindow GetMessageW TranslateMessage DispatchMessageW DefWindowProcW PostQuitMessage SendMessageW PostMessageW SetWindowTextW GetWindowTextW EnableWindow SetFocus SetWindowPos LoadCursorW LoadIconW IsDialogMessageW','gdi32':'CreateFontW','winhttp':'WinHttpOpen WinHttpConnect WinHttpOpenRequest WinHttpSetTimeouts WinHttpSetOption WinHttpSendRequest WinHttpReceiveResponse WinHttpQueryHeaders WinHttpReadData WinHttpCloseHandle'}
+dlls.update({'bcrypt':'BCryptGenRandom BCryptOpenAlgorithmProvider BCryptCloseAlgorithmProvider BCryptHash BCryptImportKeyPair BCryptVerifySignature BCryptDestroyKey','crypt32':'CryptStringToBinaryW CryptBinaryToStringW','ws2_32':'WSAStartup WSACleanup socket bind listen getsockname accept closesocket recv send select setsockopt','advapi32':'RegGetValueW RegSetKeyValueW'})
+dlls['kernel32']+=' GetSystemTimeAsFileTime GetLastError GetTickCount64'
+dlls['user32']+=' CreateIconFromResourceEx MessageBoxW'
+dlls['gdi32']+=' CreateSolidBrush SetTextColor SetBkColor CreateDIBSection'
+dlls['kernel32']+=' CreateFileW ReadFile GetFileSize LocalFree Sleep CreateMutexW'
+dlls['crypt32']+=' CryptProtectData CryptUnprotectData'
+dlls['advapi32']+=' RegDeleteKeyValueW'
+dlls['comdlg32']='GetOpenFileNameW'
+dlls['user32']+=' GetClientRect GetKeyState RegisterHotKey UnregisterHotKey IsWindowVisible IsIconic SetForegroundWindow MoveWindow BeginPaint EndPaint DrawTextW FillRect InvalidateRect GetDlgCtrlID GetSystemMetrics GetWindowRect'
+dlls['gdi32']+=' SelectObject SetBkMode SetStretchBltMode StretchDIBits DeleteObject'
+dlls["ole32"]="CreateStreamOnHGlobal GetHGlobalFromStream"
+dlls["gdiplus"]="GdiplusStartup GdiplusShutdown GdipCreateBitmapFromGdiDib GdipSaveImageToStream GdipDisposeImage"
+dlls["kernel32"]+=" GlobalLock GlobalUnlock GlobalSize"
+dlls["user32"]+=" RegisterClipboardFormatW GetClipboardData IsClipboardFormatAvailable OpenClipboard CloseClipboard"
+dlls["user32"]+=" CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu"
+with open('imports.s','w') as f:
+ def emit(s):print(s,file=f)
+ emit('\n.text')
+ for d,names in dlls.items():
+  for n in names.split():emit(f'{n}: jmp *ptr{n}(%rip)')
+ emit('.section .idata$2,"dw"')
+ for d in dlls:emit(f'.rva ilt{d}\n.long 0,0\n.rva name{d},iat{d}')
+ for j,tag in [(4,'ilt'),(5,'iat')]:
+  emit(f'.section .idata${j},"dw"')
+  for d,names in dlls.items():
+   emit(tag+d+':')
+   for n in names.split():
+    if j==5:emit('ptr'+n+':')
+    emit(f'.rva fn{n}\n.long 0')
+   emit('.quad 0')
+ emit('.section .idata$6,"dw"')
+ for d,names in dlls.items():
+  emit(f'name{d}: .asciz "{d}.dll"')
+  for n in names.split():emit(f'.balign 2\nfn{n}: .short 0\n.asciz "{n}"')
+dlls["user32"]+=" CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu"
+with open('imports.s','a') as f:
+ print('''.section .rdata,"dr"
+.globl image,iconData,iconEnd
+image: .incbin "banner.bin"
+iconData: .incbin "icon.png"
+iconEnd:''',file=f)
+dlls["user32"]+=" CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu"
+with open('imports.s','a') as f:
+ print('''.section .rsrc,"dr"
+root:
+.long 0,0,0
+.short 0,2
+.long 3,0x80000020,14,0x80000038
+.long 0,0,0
+.short 0,1
+.long 1,0x80000050
+.long 0,0,0
+.short 0,1
+.long 1,0x80000068
+.long 0,0,0
+.short 0,1
+.long 1033,128
+.long 0,0,0
+.short 0,1
+.long 1033,144
+.rva png
+.long pngEnd-png,0,0
+.rva group
+.long 20,0,0
+group:
+.short 0,1,1,0,0,1,32
+.long pngEnd-png
+.short 1
+png: .incbin "icon.png"
+pngEnd:''',file=f)

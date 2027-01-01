@@ -1,0 +1,11 @@
+*.exe
+*.obj
+*.s
+*.zip
+*.jsonl
+unit
+s-test
+.env*
+*.log
+__pycache__/
+dist/

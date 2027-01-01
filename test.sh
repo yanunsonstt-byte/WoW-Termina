@@ -1,0 +1,17 @@
+set -eu
+gcc -O2 -fshort-wchar test.c -o unit
+./unit > fixtures.jsonl
+python3 - <<'PY'
+import json
+a,b=map(json.loads,open('fixtures.jsonl'))
+assert a['model']=='model-test' and a['stream'] and not a['store'] and len(a['input'])==9
+assert all(m['tools'][0]['type']=='web_search' and m['tool_choice']=='required' for m in (a,b))
+assert 'English' in b['instructions'] and 'brasileiro' in a['instructions']
+t,i=b['input'][-1]['content']
+assert 'Couraria' in t['text'] and i['image_url']=='data:image/png;base64,YWJj'
+print('SSE, multimodal, web, context and permissions OK')
+PY
+gcc -O2 -fshort-wchar sessiontest.c -o s-test
+./s-test
+echo "Simulated session/refresh/logout OK"
+texlua teste.lua

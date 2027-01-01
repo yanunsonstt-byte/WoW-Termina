@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-48 -48 96 96">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#171332"/><stop offset=".52" stop-color="#563c77"/><stop offset="1" stop-color="#f5856e"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff7d7"/><stop offset="1" stop-color="#ffc270"/></linearGradient>
+<path id="star" d="M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1Z" fill="#ffdc93"/>
+<g id="house"><path d="M0 32V9L8 0 16 9V32Z" fill="#241939"/><path d="M-2 10 8-3 18 10 8 4Z" fill="#101729"/><path d="M4 13h2v5H4zm6 0h2v5h-2Z" fill="#ffc672"/></g>
+<g id="mark"><circle r="44" fill="#18172e" stroke="#d99d55" stroke-width="2"/><circle r="39" fill="url(#sky)" stroke="#6cc9bd"/><circle cx="5" cy="-7" r="26" fill="#ffdc97"/><path d="M-34 15-26 0-17 12-11 0H11L17 11 25-2 35 16Q0 61-34 15" fill="#182239"/><path d="M-13 31-11-10H11L13 31Q0 38-13 31" fill="#894663" stroke="#21172e" stroke-width="2"/><path d="M-19-9Q-7-15 0-37Q6-16 19-9L14-6H-14Z" fill="#19636c" stroke="#151a30" stroke-width="2"/><path d="M0-31-5-12 13-10Z" fill="#55c1ac"/><path d="M-16-8H16M0-38V-43M-11 17H11" stroke="#f2bd65" stroke-width="2"/><circle cy="3" r="13" fill="#17152c" stroke="#ffcb73" stroke-width="2"/><path d="M-10 3H-8M8 3H10M0-7V-5M0 11V13M0-3V3L6 6" fill="none" stroke="#ffedb9" stroke-width="2"/><path d="M-4 33V23Q0 16 4 23V33" fill="#ffc075"/><use href="#star" x="-28" y="-12"/><use href="#star" x="26" y="-22"/></g>
+</defs>
+<use href="#mark"/></svg>
