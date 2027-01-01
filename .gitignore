@@ -11,3 +11,7 @@ __pycache__/
 dist/
 ui-test
 app.ico
+
+journal-test
+clocktower.bmp
+*.sqlite*

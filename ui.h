@@ -43,6 +43,8 @@ static void trim(H dc,int x,int y,int w,int h,U border,U fill){
  box(dc,x,y,w,h,border);box(dc,x+1,y+1,w-2,h-2,fill);
 }
 static void place(int i,int x,int y,int w,int h){MoveWindow(ui[i],x,y,w,h,1);}
+#include "journal.h"
+#include "companions.h"
 static void layout(){
  if(!ready)return;Rect r;GetClientRect(window,&r);if(r.r<500||r.b<450)return;
  cw=r.r;ch=r.b;topY=ch-551;if(topY>224)topY=224;if(topY<58)topY=58;
@@ -58,12 +60,13 @@ static void layout(){
  int cy=ch-198;
  for(int i=0;i<4;i++)place(30+i,l+1+(i%2)*(w/2+5),cy+54+(i/2)*49,w/2-12,24);
  place(5,l,cy+136,w,28);place(34,l,cy+167,w,22);
- place(2,x1-156,t+7,142,31);place(3,x1-294,t+7,130,31);
- place(22,mid+23,t+60,span-42,ch-t-231);
+ place(2,x1-163,t+7,145,31);place(3,x1-311,t+7,136,31);
+ place(22,mid+23,t+84,span-42,ch-t-255);
  place(23,mid+20,ch-150,span-40,57);
  place(10,mid+18,ch-81,110,34);place(11,mid+135,ch-81,132,34);
  place(15,cw-220,14,202,34);place(1,x1-137,ch-81,119,34);
  place(24,mid+16,ch-36,span-32,24);
+ panelLayout();
  InvalidateRect(window,0,0);
 }
 static void paint(){
@@ -97,15 +100,12 @@ static void paint(){
  int x=l+(i%2)*(w/2+5),y=cy+(i/2)*49;
  text(dc,x,y+31,w/2-5,21,small,i==0?TR(L"Venda (g)",L"Sales (g)",L"Venta (g)"):i==1?TR(L"Custos (g)",L"Costs (g)",L"Costes (g)"):i==2?TR(L"Taxa (%)",L"Fee (%)",L"Tasa (%)"):TR(L"Minutos",L"Minutes",L"Minutos"),DIM,0);
  trim(dc,x,y+53,w/2-10,26,LINE,EDIT);}
- text(dc,mid+22,t+2,span-324,40,serif,TR(L"Diário de viagem",L"Travel journal",L"Diario de viaje"),GOLD,0);
- if(span>695)text(dc,mid+203,t+3,span-510,39,small,TR(L"Pesquisa online",L"Web search",L"Búsqueda en línea"),MINT,0);
- box(dc,mid+16,t+45,span-32,1,LINE);
- box(dc,mid+16,t+45,48,1,GOLD);
  if(cy>t+335)box(dc,l,cy-9,w,1,LINE);
  trim(dc,mid+13,ch-160,span-26,122,LINE,EDIT);
  EndPaint(window,ps);
 }
 static void drawButton(Draw*d){
+ if(d->id==35){paintGuide(d);return;} if(d->id>=58&&d->id<=61){card(d);return;}
  W title[100];GetWindowTextW(d->handle,title,100);
  int id=d->id,w=d->rc.r,h=d->rc.b;
  int gold=id==1||id==4&&!connected,active=(id==10&&withImage)||(id==19&&keep)||(id==3&&pinned);
@@ -181,6 +181,7 @@ static void openLink(N b){
 static void controls(int state){
  busy=state;
  for(int i=1;i<=21;i++)if(ui[i]&&i!=3&&i!=7)EnableWindow(ui[i],!state);
+ for(int i=35;i<=67;i++)EnableWindow(ui[i],!state);
  EnableWindow(ask,!state);EnableWindow(search,!state&&connected&&models);
  InvalidateRect(window,0,0);
 }
@@ -190,6 +191,9 @@ static void launch(int mode){
  H t=CreateThread(0,0,worker,0,0,0);
  if(t)CloseHandle(t);else{controls(0);tip(TR(L"Falha ao iniciar a consulta.",L"Cannot start request.",L"No se pudo iniciar la consulta."));}
 }
+extern H CreatePopupMenu(void);
+extern int AppendMenuW(H,U,N,W*),TrackPopupMenu(H,U,int,int,int,H,H),DestroyMenu(H);
+#include "diary_ui.h"
 static void submit(){
  if(busy)return;
  if(!connected){tip(TR(L"Entre com o ChatGPT antes de enviar.",L"Sign in with ChatGPT first.",L"Primero inicia sesión con ChatGPT."));SetFocus(pass);return;}
@@ -202,12 +206,15 @@ static void submit(){
  if(withImage){
  if(MessageBoxW(window,TR(L"Enviar a imagem selecionada para a OpenAI? Confira antes se ela contém dados pessoais.",L"Send this image to OpenAI? Check for personal information first.",L"¿Enviar la imagen a OpenAI? Comprueba antes si contiene datos personales."),TR(L"Confirmar anexo",L"Confirm attachment",L"Confirmar adjunto"),0x124)!=6)return;}
  choice=SendMessageW(search,327,0,0);if(choice<0||choice>=models)return;
- save(L"Model",slugs[choice]);
+ if(page)openPage(0);
+ if(db&&!who&&!temporary){openPage(1);tip(TR(L"Crie um perfil ou use Temporário.",L"Create a profile or select Private.",L"Crea un perfil o usa Temporal."));return;}
+ save(L"Model",slugs[choice]);recordStart();showMood(reaction(question)==2?2:3);
  if(welcome){SetWindowTextW(chat,L"");welcome=0;}
- put(withImage?TR(L"VOCÊ   •   IMAGEM ANEXADA\r\n",L"YOU   •   IMAGE ATTACHED\r\n",L"TÚ   •   IMAGEN ADJUNTA\r\n"):TR(L"VOCÊ\r\n",L"YOU\r\n",L"TÚ\r\n"),MINT,1);put(question,INK,0);put(L"\r\n\r\nTERMINA\r\n",GOLD,1);
+ caption(hero.guide,withImage);
  streamed=0;linkCount=0;launch(0);
 }
 static void endSession(){
+ closeJournal();firstPick=0;openPage(0);updateName();
  clear(history[0],8*8200);count=0;SetWindowTextW(prof,L"");SetWindowTextW(ask,L"");attachmentOff();intro();
 }
 static void complete(){
@@ -229,10 +236,12 @@ static void complete(){
  for(int i=0;i<models;i++){SendMessageW(search,323,0,(N)names[i]);if(eq(storedModel,slugs[i]))pick=i;}
  SendMessageW(search,334,pick,0);tip(TR(L"Plano ChatGPT ativo. Confira o modelo antes de enviar.",L"ChatGPT plan active. Check your model before sending.",L"Plan ChatGPT activo. Revisa el modelo antes de enviar."));
  }else{
- remember();if(!streamed)put(answer,INK,0);put(L"\r\n\r\n",INK,0);
+ recordEnd();showMood(reaction(question));remember();if(!streamed)put(answer,INK,0);put(L"\r\n\r\n",INK,0);
  if(linkCount){put(TR(L"FONTES CONSULTADAS\r\n",L"SOURCES\r\n",L"FUENTES CONSULTADAS\r\n"),GOLD,1);for(int i=0;i<linkCount;i++){put(urls[i],MINT,0);put(L"\r\n",INK,0);}put(L"\r\n",INK,0);}
  else put(TR(L"Não recebi citações verificáveis nesta resposta.\r\n\r\n",L"No verifiable citations returned.\r\n\r\n",L"No se recibieron citas verificables.\r\n\r\n"),GOLD,0);
  SetWindowTextW(ask,L"");if(withImage)attachmentOff();tip(TR(L"Pesquisa online ativa   •   WIN + H - Ditado do Windows",L"Web search on   •   WIN + H - Windows voice typing",L"Búsqueda activa   •   WIN + H - Dictado de Windows"));}
+ if(error)showMood(7);else if(loginMode&&connected&&!db)beginJournal();
+ if(storeError)issue();
  if(saveFail)tip(TR(L"Sessão em memória. O Windows não conseguiu salvá-la.",L"Session in memory. Windows could not save it.",L"Sesión en memoria. Windows no pudo guardarla."));
  SetFocus(ask);
 }
@@ -240,8 +249,6 @@ static void toggle(int id,int value,W*on,W*off){
  SetWindowTextW(ui[id],value?on:off);InvalidateRect(ui[id],0,1);
 }
 static void chooseLanguage(void);
-extern H CreatePopupMenu(void);
-extern int AppendMenuW(H,U,N,W*),TrackPopupMenu(H,U,int,int,int,H,H),DestroyMenu(H);
 static void chooseLanguage(void){
  Rect r;GetWindowRect(ui[15],&r);H m=CreatePopupMenu();if(!m)return;
  AppendMenuW(m,lang==0?8:0,1,L"Português (Brasil)");
@@ -269,8 +276,9 @@ static void command(int id){
  if(id==3){pinned=!pinned;SetWindowPos(window,(H)(N)(pinned?-1:-2),0,0,0,0,3);toggle(3,pinned,TR(L"✓  Fixado",L"✓  Pinned",L"✓  Fijado"),TR(L"Fixar no topo",L"Always on top",L"Siempre visible"));return;}
  if(id==7){ShellExecuteW(window,L"open",L"https://chatgpt.com/settings/usage",0,0,1);return;}
  if(busy)return;
+ if(id>=35){extra(id);return;}
  if(id==1)submit();
- if(id==2){count=0;clear(history[0],8*8200);SetWindowTextW(ask,L"");attachmentOff();intro();tip(TR(L"Conversa limpa. Perfil mantido.",L"Chat cleared. Profile kept.",L"Chat borrado. Perfil conservado."));}
+ if(id==2){openPage(0);thread=0;collectGoal();count=0;clear(history[0],8*8200);SetWindowTextW(ask,L"");attachmentOff();intro();tip(TR(L"Conversa limpa. Perfil mantido.",L"Chat cleared. Profile kept.",L"Chat borrado. Perfil conservado."));}
  if(id==4){
  if(connected)launch(4);
  else if(MessageBoxW(window,TR(L"Em Uso, desative os créditos extras para ficar só na franquia. O app não verifica esse limite. A OpenAI receberá o perfil, pergunta, anexo selecionado e até quatro trocas anteriores. Toda pergunta solicita busca na web, que pode usar serviços externos.\n\nContinuar?",L"Disable extra credits in Usage to stay within your allowance. This app cannot verify that limit. OpenAI receives your profile, question, attachment and up to four prior exchanges. Every question requests web search, which may use external services.\n\nContinue?",L"Desactiva créditos extra en Uso para limitarte a tu cuota. La aplicación no comprueba el límite. OpenAI recibirá tu perfil, pregunta, adjunto y hasta cuatro intercambios previos. Cada pregunta solicita una búsqueda web que puede usar servicios externos.\n\n¿Continuar?"),TR(L"WoW Termina  •  Login pelo ChatGPT",L"WoW Termina  •  ChatGPT sign-in",L"WoW Termina  •  Acceso con ChatGPT"),0x124)==6)launch(1);}
@@ -279,7 +287,7 @@ static void command(int id){
  if(id==8&&!connected&&MessageBoxW(window,TR(L"Esquecer o vínculo local para outra conta?",L"Forget the local link to switch accounts?",L"¿Olvidar el vínculo local para cambiar de cuenta?"),L"WoW Termina",0x124)==6){discard();save(L"Client",L"");save(L"Subject",L"");endSession();tip(TR(L"Pronto para outro login.",L"Ready to sign in again.",L"Listo para iniciar sesión."));}
  if(id==10)attach();
  if(id==11)pasteImage(1);
- if(id==15)chooseLanguage();
+ if(id==15){chooseLanguage();panelText();updateName();if(page==2)previewLabels();}
 
 
  if(id==19){
@@ -306,6 +314,7 @@ static void promptUpdate(){
  if(task)CloseHandle(task);else PostMessageW(window,0x8021,0,0);
 }
 static N proc(H w,U msg,N a,N b){
+ if(msg==275&&a==912){KillTimer(w,912);expression=busy?3:0;InvalidateRect(ui[35],0,0);return 0;}
  if(msg==0x8020){if(busy)pendingUpdate=1;else promptUpdate();return 0;}
  if(msg==0x8021&&installing){
   if(a&&runInstaller()){PostQuitMessage(0);return 0;}
@@ -325,7 +334,7 @@ static N proc(H w,U msg,N a,N b){
 
  if(IsIconic(w)||!IsWindowVisible(w)){ShowWindow(w,IsIconic(w)?9:5);SetForegroundWindow(w);SetFocus(ask);}else ShowWindow(w,0);return 0;}
 
- if(msg==2){UnregisterHotKey(w,74);PostQuitMessage(0);return 0;}
+ if(msg==2){closeJournal();UnregisterHotKey(w,74);PostQuitMessage(0);return 0;}
  if(msg==0x8002&&busy){
  if(a==3)tip(TR(L"Validando o retorno do navegador…",L"Validating browser response…",L"Validando respuesta del navegador…"));
  if(a==5)tip(TR(L"Verificando identidade…",L"Checking identity…",L"Verificando identidad…"));
@@ -337,7 +346,13 @@ static N proc(H w,U msg,N a,N b){
  if(msg==273&&!(a>>16)){command(a&65535);return 0;}
  return DefWindowProcW(w,msg,a,b);
 }
+#ifdef PROBE
+#include "windows_test.h"
+#endif
 void start(void){
+#ifdef PROBE
+ ExitProcess(probe());
+#endif
  W loc[12]={0};load(L"Language",loc,sizeof loc);lang=eq(loc,L"en")?1:eq(loc,L"es")?2:0;
  H single=CreateMutexW(0,0,L"Local\\WoWTermina040");
  if(single&&GetLastError()==183){MessageBoxW(0,TR(L"O WoW Termina já está aberto. Use Ctrl + Alt + T.",L"WoW Termina is already open. Use Ctrl + Alt + T.",L"WoW Termina ya está abierto. Usa Ctrl + Alt + T."),L"WoW Termina",64);ExitProcess(0);}
@@ -345,7 +360,7 @@ void start(void){
  inst=GetModuleHandleW(0);back=CreateSolidBrush(PANEL);chatBrush=CreateSolidBrush(DARK);editBrush=CreateSolidBrush(EDIT);
  wc.style=3;wc.proc=proc;wc.cls=wc.win=0;wc.inst=inst;wc.icon=CreateIconFromResourceEx(iconData,iconEnd-iconData,1,0x30000,32,32,0);wc.cursor=LoadCursorW(0,(W*)32512);wc.brush=back;wc.menu=0;wc.name=L"WoWTermina04";
  if(!RegisterClassW(&wc))ExitProcess(1);
- window=CreateWindowExW(0,wc.name,L"WoW Termina    /    1.0.0 Beta",0x02cf0000,0x80000000,0,1040,700,0,0,inst,0);
+ window=CreateWindowExW(0,wc.name,L"WoW Termina    /    1.1.0 Beta",0x02cf0000,0x80000000,0,1040,700,0,0,inst,0);
  if(!window)ExitProcess(2);
  font=face(L"Calibri",18,400);strong=face(L"Calibri",16,700);small=face(L"Calibri",15,400);
  logo=face(L"Palatino Linotype",56,700);heroFont=face(L"Palatino Linotype",37,700);serif=face(L"Palatino Linotype",21,700);richFont=face(L"Calibri",18,400);
@@ -364,13 +379,13 @@ void start(void){
  ask=field(23,5000,1);button(10,TR(L"+  Imagem",L"+  Image",L"+  Imagen"));button(11,TR(L"Colar print",L"Paste image",L"Pegar captura"));button(15,L"PT  /  EN  /  ES");submitButton=button(1,TR(L"Enviar",L"Send",L"Enviar"));
  hot=RegisterHotKey(window,74,0x4003,84);
  status=make(L"STATIC",hot?TR(L"Ctrl + Alt + T mostra ou oculta a janela.",L"Ctrl + Alt + T shows or hides the window.",L"Ctrl + Alt + T muestra u oculta la ventana."):TR(L"Atalho global ocupado. Use a barra de tarefas.",L"Shortcut unavailable. Use the taskbar.",L"Atajo ocupado. Usa la barra de tareas."),24,0,small);
- SetWindowTextW(ui[15],TR(L"Português (Brasil)",L"English",L"Español"));ready=1;layout();ShowWindow(window,3);intro();SetFocus(ask);
+ SetWindowTextW(ui[15],TR(L"Português (Brasil)",L"English",L"Español"));makePanels();ready=1;layout();ShowWindow(window,3);intro();openPage(2);
  H check=CreateThread(0,0,checkRelease,0,0,0);if(check)CloseHandle(check);
  if(restore()){keep=1;connected=1;toggle(19,1,TR(L"✓  Lembrar login",L"✓  Remember me",L"✓  Recordarme"),L"");launch(3);}
  struct {H hwnd;U msg;N wp,lp;U time;int x,y;U priv;} m;
  while(GetMessageW(&m,0,0,0)>0){
 
- if(m.msg==256&&m.wp=='V'&&GetKeyState(17)<0&&!busy&&m.hwnd!=prof&&pasteImage(0))continue;
+ if(m.msg==256&&m.wp=='V'&&GetKeyState(17)<0&&!busy&&m.hwnd==ask&&pasteImage(0))continue;
  if(m.msg==256&&m.wp==13&&m.hwnd==ask&&GetKeyState(16)>=0){submit();continue;}
  if(m.msg==256&&m.wp==9&&IsDialogMessageW(window,&m))continue;
  TranslateMessage(&m);DispatchMessageW(&m);}

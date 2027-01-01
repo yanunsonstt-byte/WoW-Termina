@@ -9,6 +9,7 @@ local function collect()
     local function add(label, value)
         if value and value ~= "" then table.insert(lines, label .. "=" .. tostring(value)) end
     end
+    if UnitName then add(T("Nome","Name","Nombre"), UnitName("player")) end
     add(T("Classe","Class","Clase"), UnitClass("player"))
     add(T("Nível","Level","Nivel"), UnitLevel("player"))
     add(T("Facção","Faction","Facción"), UnitFactionGroup("player"))

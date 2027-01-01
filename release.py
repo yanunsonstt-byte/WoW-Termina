@@ -29,6 +29,8 @@ for name in ("NOTES.md","VERSION"):
 import subprocess
 if shutil.which('makensis'):
     from PIL import Image
+    # Pack the existing Termina banner as the wizard's bitmap resource.
+    Image.frombytes('RGB',(1920,640),Path('banner.bin').read_bytes(),'raw','BGR').crop((1050,0,1380,640)).resize((164,314)).save('clocktower.bmp')
     Image.open('icon.png').convert('RGBA').save('app.ico',format='ICO',bitmap_format='bmp',sizes=[(16,16),(32,32),(48,48)])
     subprocess.run(['makensis','-DVER='+version,'setup.nsi'],check=True)
     setup = out / f'WoW-Termina-Setup-{version}.exe'

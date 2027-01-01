@@ -1,8 +1,7 @@
 name: Termina Release
 on:
   push:
-    branches: [main]
-    paths: [VERSION]
+    branches: [main, 'test/v1.1']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,10 +21,12 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src debian:13-slim bash -euc '
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
-            apt-get install -y --no-install-recommends gcc libc6-dev binutils libllvm19 python3 lua5.4 nsis python3-pil
+            apt-get install -y --no-install-recommends gcc libc6-dev binutils libllvm19 python3 libsqlite3-0 lua5.4 nsis python3-pil
             bash test.sh
             bash build.sh
             python3 release.py
+            TEST_FLAGS=-DPROBE bash build.sh
+            cp WoW-Termina.exe dist/journal-probe.exe
             test -s "dist/WoW-Termina-Setup-$(cat VERSION).exe"
           '
       - uses: actions/upload-artifact@v4
@@ -49,27 +50,3 @@ jobs:
         working-directory: dist
         shell: pwsh
         run: ../smoke.ps1
-  publish:
-    needs: smoke
-    if: github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: windows
-      - name: Create GitHub pre-release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          v=$(cat VERSION)
-          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          sha256sum -c SHA256SUMS.txt
-          gh release create "v$v" --target "$GITHUB_SHA" --prerelease \
-            --title "WoW Termina $v — Beta" --notes-file NOTES.md \
-            "WoW-Termina-Setup-$v.exe" "WoW-Termina-$v.exe" "WoW-Termina-$v.zip" SHA256SUMS.txt
-          gh release view "v$v" --json url,assets

@@ -1,4 +1,5 @@
 SlashCmdList={}
+function UnitName() return "Tester" end
 function GetRealmName() return "TestRealm" end
 function UnitClass() return "Guerreira" end
 function UnitLevel() return 32 end
@@ -24,5 +25,6 @@ for loc,expected in pairs({enUS="Level=32",esES="Nivel=32",esMX="Nivel=32",ptBR=
  SlashCmdList.WOWTERMINA()
  assert(widget.value:find(expected))
  assert(widget.value:find("TestRealm"))
+ assert(widget.value:find("Tester"))
 end
 print("PT EN ES OK")

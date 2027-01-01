@@ -15,6 +15,11 @@ dlls["kernel32"]+=" GlobalLock GlobalUnlock GlobalSize"
 dlls["kernel32"]+=" GetTempPathW WriteFile CreateDirectoryW DeleteFileW RemoveDirectoryW FlushFileBuffers"
 dlls["user32"]+=" RegisterClipboardFormatW GetClipboardData IsClipboardFormatAvailable OpenClipboard CloseClipboard"
 dlls["user32"]+=" CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu"
+dlls["winsqlite3"]="sqlite3_open16 sqlite3_close sqlite3_prepare_v2 sqlite3_step sqlite3_finalize sqlite3_bind_int sqlite3_bind_blob sqlite3_column_int sqlite3_column_bytes sqlite3_column_blob"
+dlls["shell32"]+=" SHGetFolderPathW"
+dlls["kernel32"]+=" CopyFileW GetLocalTime MoveFileExW"
+dlls["comdlg32"]+=" GetSaveFileNameW"
+dlls["user32"]+=" SetTimer KillTimer"
 with open('imports.s','w') as f:
  def emit(s):print(s,file=f)
  emit('\n.text')
@@ -70,3 +75,5 @@ group:
 .short 1
 png: .incbin "icon.png"
 pngEnd:''',file=f)
+with open('imports.s','a') as f:
+ print('.section .rdata,"dr"\n.globl faces\nfaces: .incbin "faces.bin"',file=f)

@@ -18,3 +18,6 @@ if command -v lua5.4 >/dev/null; then lua5.4 teste.lua; else texlua teste.lua; f
 gcc -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections -fshort-wchar uitest.c -o ui-test
 ./ui-test
 echo "Layout and language switching (mock Win32) OK"
+gcc -O2 -fshort-wchar journaltest.c -l:libsqlite3.so.0 -o journal-test
+./journal-test
+echo 'SQLite reopen, character isolation, temporary mode, deletion, level and reactions OK'

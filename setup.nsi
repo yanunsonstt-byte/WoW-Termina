@@ -18,15 +18,23 @@ VIAddVersionKey "FileVersion" "${VER}"
 VIAddVersionKey "LegalCopyright" "WoW Termina contributors"
 Var Updating
 Var HadOld
+Var Result
+!define MUI_WELCOMEFINISHPAGE_BITMAP "clocktower.bmp"
+!define MUI_BGCOLOR "151622"
+!define MUI_TEXTCOLOR "F4F0E9"
+!define MUI_INSTFILESPAGE_COLORS "E5C48E 151622"
 !insertmacro MUI_PAGE_WELCOME
+Page custom AddonPage AddonLeave
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\app\WoW-Termina.exe"
+!define MUI_FINISHPAGE_TEXT "$Result"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "PortugueseBR"
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Spanish"
+!include "addon.nsh"
 
 !macro CleanPayload dir
  Delete "$INSTDIR\${dir}\WoW-Termina.exe"
@@ -69,6 +77,7 @@ Function .onInit
  IfSilent langDone
  !insertmacro MUI_LANGDLL_DISPLAY
 langDone:
+ Call DetectClient
 FunctionEnd
 
 Section "WoW Termina"
@@ -108,6 +117,7 @@ Section "WoW Termina"
  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\app\WoW-Termina.exe"
  WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  IfErrors rollback
+ Call CopyAddon
  StrCmp $Updating 1 0 done
  ClearErrors
  Exec '"$INSTDIR\app\WoW-Termina.exe"'
