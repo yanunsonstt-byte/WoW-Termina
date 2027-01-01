@@ -34,7 +34,7 @@ extern B cover[],image[],iconData[],iconEnd[];
 #define WW 900
 #define HH 590
 static H w,inst,btn[10],child,title,heading,plain,medium,small,bold,tag,hover;
-static W package[1024],client[1024],root[1024],app[1100],command[1100],scratch[1100],locale[12];
+static W package[1024],client[1024],installDir[1024],app[1100],command[1100],scratch[1100],locale[12];
 static int lang,addon=1,valid,screen,phase,code,manual,warning,upgrading,inside;
 static int length(W*s){int n=0;while(s[n])n++;return n;}
 static void join(W*d,W*a,W*b){int n=0;while(*a)d[n++]=*a++;while(*b)d[n++]=*b++;d[n]=0;}
@@ -89,7 +89,7 @@ static W*status(){
 static void drawForm(H dc){
  label(dc,267,253,596,41,heading,TR("Onde instalar","Install locations","Dónde instalar"),PAPER,0);
  label(dc,267,301,595,24,bold,TR("Aplicativo e atalhos","Application and shortcuts","Aplicación y accesos directos"),GOLD,0);
- label(dc,267,325,591,25,plain,root,DIM,4);
+ label(dc,267,325,591,25,plain,installDir,DIM,4);
  box(dc,267,361,594,1,EDGE);
  box(dc,267,414,466,40,addon?EDGE:PANEL);box(dc,268,415,464,38,INK);
  label(dc,280,414,440,40,plain,!addon?TR("Desativado","Disabled","Desactivado"):valid?client:TR("Selecione a pasta do jogo","Choose your game folder","Elige la carpeta del juego"),addon&&valid?PAPER:DIM,4);
@@ -108,11 +108,11 @@ static void drawResult(H dc){
  label(dc,267,408,595,31,plain,TR("Mantenha esta janela aberta até o fim da instalação.","Keep this window open until setup finishes.","Deja esta ventana abierta hasta que termine la instalación."),DIM,0);
  }else if(screen==3){
  label(dc,267,334,594,34,medium,code==2?TR("Feche o WoW Termina e tente de novo.","Close WoW Termina and try again.","Cierra WoW Termina e inténtalo de nuevo."):code==6?TR("A pasta do jogo mudou. Escolha o cliente novamente.","Game folder changed. Select the game again.","La carpeta cambió. Elige el juego de nuevo."):TR("Confira o espaço em disco e a permissão de escrita.","Check disk space and write permissions.","Comprueba el espacio y los permisos de escritura."),RED,0);
- label(dc,267,382,585,40,plain,root,DIM,4);
+ label(dc,267,382,585,40,plain,installDir,DIM,4);
  }else{
  label(dc,267,324,595,36,medium,TR("Termina instalado. Atalhos criados.","Termina installed. Shortcuts created.","Termina instalado. Accesos directos creados."),MINT,0);
  label(dc,267,369,594,30,plain,code==4?TR("O addon não foi copiado. Feche o jogo e confira as permissões.","Addon copy failed. Close the game and check permissions.","No se copió el addon. Cierra el juego y revisa los permisos."):addon?TR("Addon instalado. Entre no jogo e digite /termina no chat.","Addon installed. Enter the game and type /termina in chat.","Addon instalado. Entra al juego y escribe /termina en el chat."):status(),code==4?RED:DIM,0);
- if(code!=4)label(dc,267,415,590,30,small,addon?client:root,DIM,4);
+ if(code!=4)label(dc,267,415,590,30,small,addon?client:installDir,DIM,4);
  }
 }
 static void render(H dc){
@@ -177,7 +177,7 @@ static void refresh(){
 }
 static void pick(){
  static W name[300],path[300];
- struct{H owner,root;W*name,*title;U flags;H fn;N arg;int image;} b={w,0,name,TR("Selecione a pasta do jogo que contém Wow.exe ou WoWForever.exe","Choose the game folder containing Wow.exe or WoWForever.exe","Elige la carpeta del juego que contiene Wow.exe o WoWForever.exe"),0x51,0,0,0};
+ struct{H owner,installDir;W*name,*title;U flags;H fn;N arg;int image;} b={w,0,name,TR("Selecione a pasta do jogo que contém Wow.exe ou WoWForever.exe","Choose the game folder containing Wow.exe or WoWForever.exe","Elige la carpeta del juego que contiene Wow.exe o WoWForever.exe"),0x51,0,0,0};
  inside=1;H p=SHBrowseForFolderW(&b);inside=0;if(!p)return;
  int ok=SHGetPathFromIDListW(p,path);CoTaskMemFree(p);
  valid=ok&&checkGame(path);warning=!valid;manual=1;
@@ -210,7 +210,7 @@ static void action(int i){
  if(i==3){lang=(lang+1)%3;refresh();return;}
  if(i==8&&screen==2&&code==4){screen=0;refresh();return;}
  if(i==1&&screen==2){
- if((N)ShellExecuteW(w,L"open",app,0,root,1)>32)PostQuitMessage(code);
+ if((N)ShellExecuteW(w,L"open",app,0,installDir,1)>32)PostQuitMessage(code);
  else MessageBoxW(w,TR("Use o atalho do Termina para abrir.","Use the Termina shortcut to launch.","Usa el acceso directo para abrir Termina."),L"WoW Termina",48);
  return;}
  if(i==1&&screen==3){screen=0;valid=checkGame(client);refresh();return;}
@@ -236,7 +236,8 @@ static N proc(H hwnd,U msg,N a,N b){
  render(dc);if(screen)drawResult(dc);else drawForm(dc);
  BitBlt(target,0,0,WW,HH,dc,0,0,0x00cc0020);
  SelectObject(dc,old);DeleteObject(bitmap);DeleteDC(dc);
- if(msg==15)EndPaint(hwnd,ps);return 0;}
+ if(msg==15)EndPaint(hwnd,ps);
+ return 0;}
  if(msg==43){draw((Draw*)b);return 1;}
  if(msg==275){tick();return 0;}
  if(msg==0x8077&&screen==1&&a>=1&&a<=5){phase=a;InvalidateRect(hwnd,0,0);return 0;}
@@ -267,11 +268,11 @@ void start(void){
  SetDefaultDllDirectories(0x800);
  H lock=CreateMutexW(0,0,L"Local\\WoWTerminaInstaller");
  if(!lock||GetLastError()==183){MessageBoxW(0,L"WoW Termina Setup · A instalação já está aberta. / Setup is already running.",L"WoW Termina",64);ExitProcess(1);}
- env(L"TERMINA_PACKAGE",package,1024);env(L"TERMINA_CLIENT",client,1024);env(L"TERMINA_ROOT",root,1024);env(L"TERMINA_LANG",locale,12);
- if(!*root||!*package||length(root)>210)ExitProcess(3);
+ env(L"TERMINA_PACKAGE",package,1024);env(L"TERMINA_CLIENT",client,1024);env(L"TERMINA_ROOT",installDir,1024);env(L"TERMINA_LANG",locale,12);
+ if(!*installDir||!*package||length(installDir)>210)ExitProcess(3);
  lang=locale[0]=='e'?locale[1]=='s'?2:1:0;
- join(app,root,L"\\app\\WoW-Termina.exe");
- upgrading=exists(root,L"\\app\\WoW-Termina.exe",0);valid=checkGame(client);
+ join(app,installDir,L"\\app\\WoW-Termina.exe");
+ upgrading=exists(installDir,L"\\app\\WoW-Termina.exe",0);valid=checkGame(client);
  CoInitializeEx(0,2);inst=GetModuleHandleW(0);shade();
  title=font(L"Palatino Linotype",73,700);heading=font(L"Palatino Linotype",32,700);
  plain=font(L"Segoe UI",16,400);medium=font(L"Segoe UI",19,600);small=font(L"Segoe UI",15,400);

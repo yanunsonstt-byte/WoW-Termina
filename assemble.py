@@ -16,7 +16,12 @@ s=re.sub(r'^\s*\.(?:type|size|ident|file|hidden|local|section\s+\.note).*$', '',
 s=re.sub(r'\.section\s+\.rodata.*', '.section .rdata,"dr"',s)
 s=s.replace('.section\t.text.startup,"ax",@progbits','.text')
 s=re.sub(r'\.comm\s+(\S+),(\d+),\d+',r'.comm \1,\2,5',s)
-s+=open('imports.s').read()
+imports=open('imports.s').read()
+variables=set(re.findall(r'^\s*\.comm\s+(\w+),',s,re.M))
+labels=set(re.findall(r'^(\w+):',imports,re.M))
+if variables & labels:
+ raise ValueError('Resource and variable name collision: '+str(variables & labels))
+s+=imports
 open('asm.s','w').write(s)
 b=s.encode()
 fun('SetModuleInlineAsm2',None,P,S,c_size_t)(m,b,len(b))

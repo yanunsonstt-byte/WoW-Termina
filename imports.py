@@ -56,7 +56,7 @@ iconData: .incbin "icon.png"
 iconEnd:''',file=f)
 with open('imports.s','a') as f:
  print('''.section .rsrc,"dr"
-root:
+wizardResourceRoot:
 .long 0,0,0
 .short 0,2
 .long 3,0x80000020,14,0x80000038

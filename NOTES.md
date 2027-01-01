@@ -1,5 +1,6 @@
 WoW Termina 1.1.2 · Test build
 
+- Novo instalador com arte da torre, localização do cliente e indicação separada do resultado do addon.
 - Ajuda com F1 e dicas por controle em português, inglês e espanhol.
 - Menos trabalho na limpeza de memória, exibição de respostas e abertura do histórico.
 - Exportação por arquivo temporário e confirmações distintas para excluir conversa ou perfil.
