@@ -181,7 +181,7 @@ static void openLink(N b){
 static void controls(int state){
  busy=state;
  for(int i=1;i<=21;i++)if(ui[i]&&i!=3&&i!=7)EnableWindow(ui[i],!state);
- for(int i=35;i<=67;i++)EnableWindow(ui[i],!state);
+ for(int i=35;i<=68;i++)EnableWindow(ui[i],!state);
  EnableWindow(ask,!state);EnableWindow(search,!state&&connected&&models);
  InvalidateRect(window,0,0);
 }
@@ -193,6 +193,7 @@ static void launch(int mode){
 }
 extern H CreatePopupMenu(void);
 extern int AppendMenuW(H,U,N,W*),TrackPopupMenu(H,U,int,int,int,H,H),DestroyMenu(H);
+#include "stats.h"
 #include "diary_ui.h"
 static void submit(){
  if(busy)return;
@@ -206,15 +207,16 @@ static void submit(){
  if(withImage){
  if(MessageBoxW(window,TR(L"Enviar a imagem selecionada para a OpenAI? Confira antes se ela contém dados pessoais.",L"Send this image to OpenAI? Check for personal information first.",L"¿Enviar la imagen a OpenAI? Comprueba antes si contiene datos personales."),TR(L"Confirmar anexo",L"Confirm attachment",L"Confirmar adjunto"),0x124)!=6)return;}
  choice=SendMessageW(search,327,0,0);if(choice<0||choice>=models)return;
+ if(!temporary&&who&&wrongProfile())return;
  if(page)openPage(0);
- if(db&&!who&&!temporary){openPage(1);tip(TR(L"Crie um perfil ou use Temporário.",L"Create a profile or select Private.",L"Crea un perfil o usa Temporal."));return;}
+ if(db&&!who&&!temporary){openPage(1);importLabel(profile);tip(TR(L"Crie um perfil ou use Temporário.",L"Create a profile or select Private.",L"Crea un perfil o usa Temporal."));return;}
  save(L"Model",slugs[choice]);recordStart();showMood(reaction(question)==2?2:3);
  if(welcome){SetWindowTextW(chat,L"");welcome=0;}
  caption(hero.guide,withImage);
- streamed=0;linkCount=0;launch(0);
+ firstAt=0;sentAt=GetTickCount64();streamed=0;linkCount=0;launch(0);
 }
 static void endSession(){
- closeJournal();firstPick=0;openPage(0);updateName();
+ clear((W*)timings,sizeof timings/2);closeJournal();firstPick=0;openPage(0);updateName();
  clear(history[0],8*8200);count=0;SetWindowTextW(prof,L"");SetWindowTextW(ask,L"");attachmentOff();intro();
 }
 static void complete(){
@@ -224,7 +226,7 @@ static void complete(){
  SetWindowTextW(submitButton,connected&&!models?TR(L"Recarregar",L"Reload",L"Recargar"):TR(L"Enviar",L"Send",L"Enviar"));
  if(!connected||!models)SendMessageW(search,331,0,0);
  if(loginMode==4){endSession();tip(revFail?TR(L"Sessão local encerrada. Confira a revogação em Uso.",L"Signed out locally. Check revocation in Usage.",L"Sesión local cerrada. Revisa la revocación en Uso."):TR(L"Sessão encerrada.",L"Signed out.",L"Sesión cerrada."));return;}
- if(!connected&&httpCode==401)endSession();
+ if(!connected&&(httpCode==401||db))endSession();
  if(error){
  W report[360];report[0]=0;add(report,L"T");decimal(report,stage);
  if(httpCode&&httpCode!=200){add(report,L" / HTTP ");decimal(report,httpCode);}
@@ -236,7 +238,7 @@ static void complete(){
  for(int i=0;i<models;i++){SendMessageW(search,323,0,(N)names[i]);if(eq(storedModel,slugs[i]))pick=i;}
  SendMessageW(search,334,pick,0);tip(TR(L"Plano ChatGPT ativo. Confira o modelo antes de enviar.",L"ChatGPT plan active. Check your model before sending.",L"Plan ChatGPT activo. Revisa el modelo antes de enviar."));
  }else{
- recordEnd();showMood(reaction(question));remember();if(!streamed)put(answer,INK,0);put(L"\r\n\r\n",INK,0);
+ addTime();recordEnd();showMood(reaction(question));remember();if(!streamed)put(answer,INK,0);put(L"\r\n\r\n",INK,0);
  if(linkCount){put(TR(L"FONTES CONSULTADAS\r\n",L"SOURCES\r\n",L"FUENTES CONSULTADAS\r\n"),GOLD,1);for(int i=0;i<linkCount;i++){put(urls[i],MINT,0);put(L"\r\n",INK,0);}put(L"\r\n",INK,0);}
  else put(TR(L"Não recebi citações verificáveis nesta resposta.\r\n\r\n",L"No verifiable citations returned.\r\n\r\n",L"No se recibieron citas verificables.\r\n\r\n"),GOLD,0);
  SetWindowTextW(ask,L"");if(withImage)attachmentOff();tip(TR(L"Pesquisa online ativa   •   WIN + H - Ditado do Windows",L"Web search on   •   WIN + H - Windows voice typing",L"Búsqueda activa   •   WIN + H - Dictado de Windows"));}
@@ -278,10 +280,10 @@ static void command(int id){
  if(busy)return;
  if(id>=35){extra(id);return;}
  if(id==1)submit();
- if(id==2){openPage(0);thread=0;collectGoal();count=0;clear(history[0],8*8200);SetWindowTextW(ask,L"");attachmentOff();intro();tip(TR(L"Conversa limpa. Perfil mantido.",L"Chat cleared. Profile kept.",L"Chat borrado. Perfil conservado."));}
+ if(id==2){openPage(0);thread=0;collectGoal();count=0;clear(history[0],8*8200);SetWindowTextW(ask,L"");attachmentOff();intro();tip(TR(L"Nova conversa. Perfil mantido.",L"New chat. Profile kept.",L"Nuevo chat. Perfil conservado."));}
  if(id==4){
  if(connected)launch(4);
- else if(MessageBoxW(window,TR(L"Em Uso, desative os créditos extras para ficar só na franquia. O app não verifica esse limite. A OpenAI receberá o perfil, pergunta, anexo selecionado e até quatro trocas anteriores. Toda pergunta solicita busca na web, que pode usar serviços externos.\n\nContinuar?",L"Disable extra credits in Usage to stay within your allowance. This app cannot verify that limit. OpenAI receives your profile, question, attachment and up to four prior exchanges. Every question requests web search, which may use external services.\n\nContinue?",L"Desactiva créditos extra en Uso para limitarte a tu cuota. La aplicación no comprueba el límite. OpenAI recibirá tu perfil, pregunta, adjunto y hasta cuatro intercambios previos. Cada pregunta solicita una búsqueda web que puede usar servicios externos.\n\n¿Continuar?"),TR(L"WoW Termina  •  Login pelo ChatGPT",L"WoW Termina  •  ChatGPT sign-in",L"WoW Termina  •  Acceso con ChatGPT"),0x124)==6)launch(1);}
+ else if(MessageBoxW(window,TR(L"O diário salva textos locais protegidos por usuário. Temporário não cria histórico. Desative a memória para omitir notas de outros chats. Em Uso, desative os créditos extras para ficar só na franquia. O app não verifica esse limite. A OpenAI receberá o perfil, pergunta, anexo selecionado e até quatro trocas anteriores. Toda pergunta solicita busca na web, que pode usar serviços externos.\n\nContinuar?",L"The local journal protects saved text per Windows user. Private chats are unsaved. Pause memory to omit cross-chat notes. Disable extra credits in Usage to stay within your allowance. This app cannot verify that limit. OpenAI receives your profile, question, attachment and up to four prior exchanges. Every question requests web search, which may use external services.\n\nContinue?",L"El diario protege textos locales por usuario. El modo temporal no guarda chats. Pausa la memoria para omitir notas de otros chats. Desactiva créditos extra en Uso para limitarte a tu cuota. La aplicación no comprueba el límite. OpenAI recibirá tu perfil, pregunta, adjunto y hasta cuatro intercambios previos. Cada pregunta solicita una búsqueda web que puede usar servicios externos.\n\n¿Continuar?"),TR(L"WoW Termina  •  Login pelo ChatGPT",L"WoW Termina  •  ChatGPT sign-in",L"WoW Termina  •  Acceso con ChatGPT"),0x124)==6)launch(1);}
  if(id==5)calc();
  if(id==8&&connected)launch(2);
  if(id==8&&!connected&&MessageBoxW(window,TR(L"Esquecer o vínculo local para outra conta?",L"Forget the local link to switch accounts?",L"¿Olvidar el vínculo local para cambiar de cuenta?"),L"WoW Termina",0x124)==6){discard();save(L"Client",L"");save(L"Subject",L"");endSession();tip(TR(L"Pronto para outro login.",L"Ready to sign in again.",L"Listo para iniciar sesión."));}
@@ -341,8 +343,9 @@ static N proc(H w,U msg,N a,N b){
  if(a==9)tip(TR(L"Carregando modelos do plano…",L"Loading plan models…",L"Cargando modelos del plan…"));
  if(a==12)tip(TR(L"Renovando sessão…",L"Refreshing session…",L"Renovando sesión…"));
  return 0;}
- if(msg==0x8010&&busy){put((W*)b,INK,0);return 0;}
+ if(msg==0x8010&&busy){if(!firstAt)firstAt=GetTickCount64();put((W*)b,INK,0);return 0;}
  if(msg==0x8001&&busy){complete();if(pendingUpdate){pendingUpdate=0;PostMessageW(w,0x8020,0,0);}return 0;}
+ if(msg==273&&(a&65535)==21&&(a>>16)==0x300&&page==1&&!who){GetWindowTextW(prof,profile,cap(profile));importLabel(profile);}
  if(msg==273&&!(a>>16)){command(a&65535);return 0;}
  return DefWindowProcW(w,msg,a,b);
 }
@@ -381,7 +384,7 @@ void start(void){
  status=make(L"STATIC",hot?TR(L"Ctrl + Alt + T mostra ou oculta a janela.",L"Ctrl + Alt + T shows or hides the window.",L"Ctrl + Alt + T muestra u oculta la ventana."):TR(L"Atalho global ocupado. Use a barra de tarefas.",L"Shortcut unavailable. Use the taskbar.",L"Atajo ocupado. Usa la barra de tareas."),24,0,small);
  SetWindowTextW(ui[15],TR(L"Português (Brasil)",L"English",L"Español"));makePanels();ready=1;layout();ShowWindow(window,3);intro();openPage(2);
  H check=CreateThread(0,0,checkRelease,0,0,0);if(check)CloseHandle(check);
- if(restore()){keep=1;connected=1;toggle(19,1,TR(L"✓  Lembrar login",L"✓  Remember me",L"✓  Recordarme"),L"");launch(3);}
+ if(restore()){openPage(0);keep=1;connected=1;toggle(19,1,TR(L"✓  Lembrar login",L"✓  Remember me",L"✓  Recordarme"),L"");launch(3);}
  struct {H hwnd;U msg;N wp,lp;U time;int x,y;U priv;} m;
  while(GetMessageW(&m,0,0,0)>0){
 

@@ -21,18 +21,19 @@ static void faceAt(H dc,int x,int y,int whoId,int state){
 }
 static void showMood(int id){
  expression=id;InvalidateRect(ui[35],0,0);
- if(hero.motion==0&&id)SetTimer(window,912,id==2?950:2800,0);
+ if(id)SetTimer(window,912,id==2?950:2800,0);
 }
 static void paintGuide(Draw*d){
  int w=d->rc.r,x=12;
  trim(d->dc,0,0,w,68,d->state&16?GOLD:LINE,PANEL);
- if(hero.motion!=2){faceAt(d->dc,3,2,hero.guide,expression);x=76;}
+ if(hero.motion!=2){faceAt(d->dc,3,2,hero.guide,hero.motion==1?0:expression);x=76;}
  text(d->dc,x,5,w-x-4,30,serif,guides[hero.guide],GOLD,0);
  text(d->dc,x,35,w-x-4,26,small,mood(),MINT,0);
 }
+static void updateName();
 static void panelText(){
  #define LABEL(i,a,b,c) SetWindowTextW(ui[i],TR(L##a,L##b,L##c))
- LABEL(36,"Diário","Journal","Diario");LABEL(37,"Modelos","Models","Modelos");
+ LABEL(36,"Diário","Journal","Diario");LABEL(37,"Comparar IA","Compare AI","Comparar IA");
  LABEL(40,"Nome e reino","Name and realm","Nombre y reino");LABEL(42,"Criar perfil","Create profile","Crear perfil");
  LABEL(43,"Trocar perfil","Switch hero","Cambiar perfil");
  LABEL(44,"Memória editável • contexto enviado","Editable memory • shared context","Memoria editable • contexto enviado");
@@ -40,8 +41,8 @@ static void panelText(){
  LABEL(49,"Conversas","Chats","Conversaciones");LABEL(50,"Renomear","Rename","Renombrar");
  LABEL(51,"Exportar","Export","Exportar");LABEL(52,"Excluir chat","Delete chat","Borrar chat");
  LABEL(53,"Excluir perfil","Delete profile","Borrar perfil");LABEL(54,"Voltar","Back","Volver");
- LABEL(55,"Backup","Backup","Copia");LABEL(56,"Restaurar","Restore","Restaurar");
- LABEL(57,"Escolha seu guia","Choose your guide","Elige tu guía");
+ LABEL(68,"Resumo","Summary","Resumen");LABEL(55,"Backup","Backup","Copia");LABEL(56,"Restaurar","Restore","Restaurar");
+ LABEL(57,"Escolha um guia e clique nas opções abaixo para ajustá-lo.","Pick a guide and click the options below to customize.","Elige una guía y pulsa las opciones para personalizarla.");
  for(int i=0;i<4;i++)SetWindowTextW(ui[58+i],guides[i]);
  LABEL(62,"Estilo","Style","Estilo");LABEL(63,"Detalhe","Depth","Detalle");
  LABEL(64,"Retrato","Portrait","Retrato");LABEL(65,"Sugestões","Suggestions","Sugerencias");
@@ -85,7 +86,7 @@ static void panelLayout(){
  place(44,l,y+53,w-150,22);place(45,l,y+78,w-147,60);
  place(39,l+w-141,y+78,141,28);place(46,l+w-141,y+110,141,28);
  place(47,l,y+142,w-5,20);place(48,l,y+164,2*q-6,26);place(49,l+2*q,y+164,q-4,26);place(50,l+3*q,y+164,q,26);
- place(51,l,y+200,q-5,28);place(52,l+q,y+200,q-5,28);place(53,l+2*q,y+200,q-5,28);
+ place(68,l+3*q,y+200,q-5,28);place(51,l,y+200,q-5,28);place(52,l+q,y+200,q-5,28);place(53,l+2*q,y+200,q-5,28);
  place(54,l+3*q,y+235,q,28);place(55,l,y+235,q-5,28);place(56,l+q,y+235,q-5,28);
  place(57,l,y,w,26);for(int j=0;j<4;j++){place(58+j,l+j*q,y+32,q-5,118);place(62+j,l+j*q,y+191,q-5,31);}
  place(67,l,y+155,w,30);place(66,l+2*q,y+235,q-5,28);
@@ -94,13 +95,13 @@ static void openPage(int p){
  page=p;
  if(p==1){SetWindowTextW(ui[41],hero.name);SetWindowTextW(ui[45],hero.memo);SetWindowTextW(ui[48],L"");}
  if(p==2){selected=hero.guide;preview.style=hero.style;preview.depth=hero.depth;preview.motion=hero.motion;preview.quiet=hero.quiet;}
- panelText();if(p==2)previewLabels();
- for(int i=39;i<=67;i++)ShowWindow(ui[i],(p==1&&i<=56)||(p==2&&(i==54||i>=57))?5:0);
+ panelText();updateName();if(p==2)previewLabels();
+ for(int i=39;i<=68;i++)ShowWindow(ui[i],(p==1&&(i<=56||i==68))||(p==2&&(i==54||(i>=57&&i<=67)))?5:0);
  ShowWindow(chat,p?0:5);
  SetFocus(p==1?ui[41]:p==2?ui[58+selected]:ask);
 }
 static void makePanels(){
- for(int i=35;i<=67;i++){
+ for(int i=35;i<=68;i++){
  if(i==41||i==45||i==48)field(i,i==41?119:i==45?1199:95,i==45);
  else if(i==40||i==44||i==47||i==57||i==67)make(L"STATIC",L"",i,0,small);
  else button(i,L"");}

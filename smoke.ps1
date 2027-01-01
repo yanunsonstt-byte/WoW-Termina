@@ -11,11 +11,41 @@ function Invoke-TerminaSetup([string]$options) {
   $p=Start-Process -FilePath $installer -ArgumentList $options -PassThru
   if (!$p.WaitForExit(50000) -or $p.ExitCode -ne 0) {throw "Installer failed $($p.ExitCode)"}
 }
+Add-Type -AssemblyName System.Drawing
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public class TerminaPreview {
+ [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+ [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT rect);
+ [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+ [StructLayout(LayoutKind.Sequential)] public struct RECT {public int Left, Top, Right, Bottom;}
+}
+'@
+function Save-Preview($hwnd,$file) {
+  $rect=New-Object TerminaPreview+RECT
+  if (![TerminaPreview]::GetWindowRect($hwnd,[ref]$rect)){return}
+  $im=New-Object Drawing.Bitmap ($rect.Right-$rect.Left),($rect.Bottom-$rect.Top)
+  $g=[Drawing.Graphics]::FromImage($im)
+  $dc=$g.GetHdc()
+  $ok=[TerminaPreview]::PrintWindow($hwnd,$dc,2)
+  $g.ReleaseHdc($dc)
+  if ($ok){ $im.Save((Join-Path $pwd $file),[Drawing.Imaging.ImageFormat]::Png) }
+  $g.Dispose(); $im.Dispose()
+}
+
 function Assert-TerminaWindow {
   for ($i=0; $i -lt 60; $i++) {
     $term=Get-Process -Name 'WoW-Termina' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe -and $_.MainWindowTitle -like "*$ver*" }
     if ($term) {
       Write-Host "Windows UI launched $($term.MainWindowTitle)"
+      Start-Sleep -Milliseconds 350
+      $term.Refresh()
+      $hwnd=$term.MainWindowHandle
+      Save-Preview $hwnd 'guides.png'
+      [void][TerminaPreview]::SendMessage($hwnd,273,61,0)
+      [void][TerminaPreview]::SendMessage($hwnd,273,66,0)
+      Save-Preview $hwnd 'chat.png'
       $term.CloseMainWindow() | Out-Null
       if (!$term.WaitForExit(10000)){throw 'Application did not close'}
       return

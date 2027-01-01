@@ -1,4 +1,4 @@
-name: Termina Release
+name: Termina 1.1 · tests only
 on:
   push:
     branches: [main, 'test/v1.1']
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: termina-release
+  group: termina-1-1-test
   cancel-in-progress: false
 jobs:
   build:
@@ -50,3 +50,8 @@ jobs:
         working-directory: dist
         shell: pwsh
         run: ../smoke.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: dist/*.png
+          if-no-files-found: warn

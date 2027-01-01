@@ -1,3 +1,19 @@
+static void identity(W*s,W*d){
+ W*n=locate(s,L"Nome=");if(!n)n=locate(s,L"Name=");if(!n)n=locate(s,L"Nombre=");
+ W*r=locate(s,L"Reino=");if(!r)r=locate(s,L"Realm=");
+ int i=0;d[0]=0;if(!n)return;
+ for(W*p=locate(n,L"=")+1;*p&&*p!='|'&&i<55;p++)d[i++]=*p;
+ while(i&&d[i-1]==' ')i--;
+ if(r){d[i++]=' ';d[i++]='-';d[i++]=' ';for(W*p=r+6;*p&&*p!='|'&&i<119;p++)d[i++]=*p;}
+ while(i&&d[i-1]==' ')i--;d[i]=0;
+}
+static void importLabel(W*s){W label[120];identity(s,label);if(*label)SetWindowTextW(ui[41],label);}
+static int wrongProfile(){
+ W old[120],now[120];identity(hero.info,old);identity(profile,now);
+ if(*old&&*now&&!eq(old,now)){
+ openPage(1);importLabel(profile);tip(TR(L"Outro personagem detectado. Crie ou troque de perfil.",L"Different character. Create or switch profile.",L"Otro personaje. Crea o cambia de perfil."));return 1;}
+ return 0;
+}
 static int confirm(W*s){return MessageBoxW(window,s,L"WoW Termina",0x124)==6;}
 static void issue(){
  storeError=1;tip(TR(L"Falha no diário. Os dados podem não ter sido salvos.",L"Journal error. Data may not have been saved.",L"Error de diario. Puede que los datos no se hayan guardado."));
@@ -5,11 +21,23 @@ static void issue(){
 static void resetChat(){
  count=0;activeRow=thread=0;clear(history[0],8*8200);SetWindowTextW(ask,L"");attachmentOff();intro();showMood(1);
 }
+static void summarize(){
+ static W msg[5500];COPY(msg,hero.name);
+ add(msg,L"\r\n\r\n");add(msg,hero.info);
+ if(!hero.noMemo){
+ add(msg,TR(L"\r\n\r\nNotas pessoais\r\n",L"\r\n\r\nPersonal notes\r\n",L"\r\n\r\nNotas personales\r\n"));add(msg,hero.memo);
+ add(msg,TR(L"\r\n\r\nDe outra conversa\r\n",L"\r\n\r\nFrom another chat\r\n",L"\r\n\r\nDe otro chat\r\n"));add(msg,previousGoal);
+ }else add(msg,TR(L"\r\nMemória pausada",L"\r\nMemory paused",L"\r\nMemoria en pausa"));
+ MessageBoxW(window,msg,L"WoW Termina",0);
+}
 static void collectGoal(){
  previousGoal[0]=0;
  if(!db||!who||hero.noMemo||temporary)return;
  H st=query("select id,data from diary where kind=3 and h=?1 and c<>?2 order by id desc limit 1",who,thread);
- if(st){if(sqlite3_step(st)==100&&readData(st,&turn,sizeof turn))COPY(previousGoal,turn.q);sqlite3_finalize(st);}
+ if(st){if(sqlite3_step(st)==100&&readData(st,&turn,sizeof turn)){
+ COPY(previousGoal,turn.date);add(previousGoal,L" · ");add(previousGoal,guides[turn.guide&3]);
+ add(previousGoal,turn.face==6?TR(L" · Conquista · ",L" · Progress · ",L" · Logro · "):turn.face==5||turn.face==2?TR(L" · Dificuldade · ",L" · Difficulty · ",L" · Dificultad · "):TR(L" · Assunto · ",L" · Topic · ",L" · Tema · "));
+ add(previousGoal,turn.q);}sqlite3_finalize(st);}
 }
 static void updateName(){
  static W buf[150];buf[0]=0;
@@ -127,7 +155,7 @@ static void snapshot(int restore){
 static void extra(int id){
  static W label[120];label[0]=0;
  if(id==35){openPage(page==2?0:2);return;}
- if(id==37){MessageBoxW(window,TR(L"Astra, Sol e outros modelos variam por conta. Para prints, escolha um modelo que aceite imagem com busca. Se houver recusa, troque o modelo. Compare a mesma pergunta, o tempo e as fontes antes de escolher. Ainda não há ranking validado.",L"Astra, Sol and others vary by account. For screenshots select a model supporting images with search. Compare identical prompts, speed and citations. No verified ranking yet.",L"Astra, Sol y otros dependen de la cuenta. Para capturas usa un modelo con imágenes y búsqueda. Compara la misma pregunta, el tiempo y las fuentes. Aún no hay clasificación verificada."),L"WoW Termina",0);return;}
+ if(id==37){infoModel();return;}
  if(id==54){openPage(0);return;}
  if(id>=58&&id<=61){selected=id-58;previewLabels();return;}
  if(id>=62&&id<=65){
@@ -145,18 +173,23 @@ static void extra(int id){
  if(before&&who)switchHero(who);else{resetChat();SetWindowTextW(prof,L"");openPage(0);}
  updateName();tip(temporary?TR(L"Temporário. Sem gravação ou memória.",L"Private. No saving or memory.",L"Temporal. Sin historial ni memoria."):TR(L"Diário ativo.",L"Journal active.",L"Diario activo."));return;}
  if(temporary){tip(TR(L"Encerre o modo temporário primeiro.",L"Exit private mode first.",L"Sal del modo temporal."));return;}
- if(id==36){openPage(page==1?0:1);return;}
+ if(id==36){openPage(page==1?0:1);if(!who&&page==1){GetWindowTextW(prof,profile,cap(profile));importLabel(profile);}return;}
  if(id==43){chooseEntry(1);return;}
  if(id==55||id==56){snapshot(id==56);return;}
  if(id==42||id==46){
  GetWindowTextW(ui[41],label,120);
  if(!*ws(label)){tip(TR(L"Informe nome e reino.",L"Enter name and realm.",L"Indica nombre y reino."));return;}
- if(id==42&&who){who=0;hero.memo[0]=hero.info[0]=0;SetWindowTextW(prof,L"");hero.noMemo=0;}
- else{GetWindowTextW(ui[45],hero.memo,1200);GetWindowTextW(prof,hero.info,3002);}
+ if(id==42&&who){
+ GetWindowTextW(prof,profile,cap(profile));W last[120],current[120];identity(hero.info,last);identity(profile,current);
+ if(*current&&!eq(last,current))COPY(hero.info,profile);else hero.info[0]=0;
+ who=0;hero.memo[0]=0;hero.noMemo=0;}
+ else{GetWindowTextW(prof,profile,cap(profile));if(who&&wrongProfile())return;
+ GetWindowTextW(ui[45],hero.memo,1200);COPY(hero.info,profile);}
  COPY(hero.name,label);int fresh=!who;if(!saveHero()){issue();return;}
- if(fresh)switchHero(who);else{openPage(0);updateName();}return;}
+ if(fresh){static W draft[5002];GetWindowTextW(ask,draft,5002);int image=withImage;withImage=0;if(image){SetWindowTextW(prof,hero.info);thread=count=0;previousGoal[0]=0;intro();openPage(0);withImage=1;}else switchHero(who);SetWindowTextW(ask,draft);clear(draft,5002);}else{openPage(0);updateName();}return;}
  if(!who)return;
- if(id==39){hero.noMemo=!hero.noMemo;panelText();updateName();if(!saveHero())issue();return;}
+ if(id==68){summarize();return;}
+ if(id==39){hero.noMemo=!hero.noMemo;collectGoal();panelText();updateName();if(!saveHero())issue();return;}
  if(id==49){chooseEntry(0);return;}
  if(id==50&&thread){GetWindowTextW(ui[48],title.title,96);if(*ws(title.title)&&!writeData(thread,2,who,0,&title,sizeof title))issue();else SetWindowTextW(ui[48],L"");return;}
  if(id==51){exportDiary();return;}
