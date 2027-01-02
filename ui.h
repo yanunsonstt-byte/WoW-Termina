@@ -307,7 +307,7 @@ static void command(int id){
  if(*draft)SendMessageW(ask,194,1,(N)L"\r\n");
  SendMessageW(ask,194,1,(N)exercise(lesson));SetFocus(ask);
  tip(TR(L"Revise o rascunho e complete os detalhes antes de enviar.",L"Check your draft and fill in details before sending.",L"Revisa el borrador y completa los detalles antes de enviar."));return;}
- if(id==89&&page==3){ShellExecuteW(window,L"open",TR(L"https://worldofwarcraft.blizzard.com/pt-br/news/24315280",L"https://news.blizzard.com/en-us/article/24315280/new-players-starter-guide-welcome-to-world-of-warcraft-forever",L"https://worldofwarcraft.blizzard.com/es-es/news/24315280"),0,0,1);return;}
+ if(id==89&&page==3){ShellExecuteW(window,L"open",TR(L"https://news.blizzard.com/pt-br/article/24315280/guia-para-novos-jogadores-boas-vindas-a-world-of-warcraft-forever",L"https://news.blizzard.com/en-us/article/24315280/new-players-starter-guide-welcome-to-world-of-warcraft-forever",L"https://news.blizzard.com/es-es/article/24315280/guia-de-iniciacion-para-nuevos-jugadores-te-damos-la-bienvenida-a-world-of-warcraft-forever"),0,0,1);return;}
  if(id>=35){extra(id);return;}
  if(id==1)submit();
  if(id==2){openPage(0);thread=0;collectGoal();count=0;clear(history[0],8*8200);SetWindowTextW(ask,L"");attachmentOff();intro();tip(TR(L"Nova conversa. Perfil mantido.",L"New chat. Profile kept.",L"Nuevo chat. Perfil conservado."));}

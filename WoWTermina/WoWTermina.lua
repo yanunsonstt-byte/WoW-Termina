@@ -69,7 +69,10 @@ local function collect()
         end
     end
     -- Never capture another player's name. Include only a hostile NPC.
-    if optional(UnitExists,"target") and optional(UnitIsPlayer,"target")==false and optional(UnitCanAttack,"player","target") then
+    local player=optional(UnitIsPlayer,"target")
+    local guid=optional(UnitGUID,"target")
+    local npc=player==false or (player==nil and type(guid)=="string" and guid:match("^Creature%-"))
+    if optional(UnitExists,"target") and npc and optional(UnitCanAttack,"player","target") then
         text(T("Inimigo","Enemy","Enemigo"),optional(UnitName,"target"))
         local lv=optional(UnitLevel,"target")
         if type(lv)=="number" and lv>0 then add(T("Nível do alvo","Enemy level","Nivel del objetivo"),lv) end

@@ -50,3 +50,11 @@ function GetQuestLogTitle() return "Missão antiga",21,nil,false end
 SlashCmdList.WOWTERMINA()
 assert(widget.value:find("Missão antiga") and not widget.value:find("EnemyTest") and not widget.value:find("Proteção"))
 print("Quest fallback, missing functions, NPC only, spec and main hand OK")
+
+function UnitIsPlayer() return nil end
+function UnitGUID() return "Player-111-123" end
+SlashCmdList.WOWTERMINA()
+assert(not widget.value:find("EnemyTest"))
+function UnitGUID() return "Creature-0-0-0-0-111-222" end
+SlashCmdList.WOWTERMINA()
+assert(widget.value:find("EnemyTest"))
